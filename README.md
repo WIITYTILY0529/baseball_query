@@ -163,7 +163,12 @@ The app was improved using failures on these questions, so the figures overstate
 | `outputs/reports/` | Evaluation and grounding records (on this PC only, not in Git) |
 | `archive/bilingual_version/` | The Korean and English version before Korean was removed (on this PC only, not in Git) |
 | `tests/` | `pytest` checks |
+| `LICENSE` | MIT License for the code |
 
 ## Data notice
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at 20 Sunset Rd., Newark, DE 19711.
+
+## License
+
+The code is released under the [MIT License](LICENSE). It does not cover the Statcast or Retrosheet data, which are not included and keep their own terms.
