@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Baseball Data Query System</title>
+<style>
+/* Early-2000s university department page: fixed width, serif text, navy banner, ruled tables, blue links. */
+* { box-sizing:border-box; }
+body { margin:0; background:#d8d8d0; color:#000; font:15px/1.55 "Times New Roman",serif; }
+#page { width:920px; max-width:100%; min-height:100vh; margin:0 auto; background:#fff; border-left:1px solid #808080; border-right:1px solid #808080; }
+a, .link { color:#0000cc; text-decoration:underline; background:none; border:0; padding:0; font:inherit; text-align:left; vertical-align:top; cursor:pointer; }
+a:hover, .link:hover { color:#cc0000; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline:1px dotted #000; outline-offset:2px; }
+textarea:focus-visible { outline:1px solid #003366; }
+#banner { position:relative; background:#003366; color:#fff; padding:14px 20px 12px; border-bottom:4px solid #cc9933; }
+#banner h1 { margin:0; font-size:27px; font-weight:bold; letter-spacing:.3px; }
+#banner p { margin:2px 0 0; font-size:14px; color:#dde6f0; }
+button.choice { display:block; margin:0 0 6px; }
+#columns { display:flex; align-items:flex-start; }
+#side { width:212px; flex:none; padding:14px 12px; font:12px/1.5 Verdana,sans-serif; }
+#side h2 { margin:0; padding:3px 7px; background:#003366; color:#fff; font-size:12px; }
+#side .box { margin-bottom:14px; border:1px solid #003366; background:#f4f4ec; }
+#side .box > div, #side .box > ol { margin:0; padding:7px; }
+#side ol { padding-left:26px !important; }
+#side li { margin-bottom:5px; overflow-wrap:anywhere; }
+#side dl { margin:0; } #side dt { font-weight:bold; } #side dd { margin:0 0 6px; }
+main { flex:1; min-width:0; padding:14px 20px 24px 8px; }
+h2.section { margin:0 0 6px; font-size:20px; color:#003366; border-bottom:1px solid #003366; }
+main p { margin:0 0 10px; }
+fieldset { margin:12px 0 20px; padding:8px 12px 12px; border:2px groove #ccc; background:#f4f4ec; }
+legend { padding:0 5px; font-weight:bold; color:#003366; }
+textarea { display:block; width:100%; height:58px; margin:4px 0 8px; padding:4px 6px; resize:vertical; border:2px inset #ccc; background:#fff; color:#000; font:14px/1.45 "Times New Roman",serif; }
+button.gray { padding:3px 12px; border:2px outset #ddd; background:#d4d0c8; color:#000; font:12px Verdana,sans-serif; cursor:pointer; }
+button.gray:active { border-style:inset; }
+button.gray:disabled { color:#6b6b6b; cursor:default; }
+.small { font:12px/1.5 Verdana,sans-serif; color:#444; }
+.query { margin-bottom:22px; scroll-margin-top:8px; }
+.query h3 { margin:0 0 4px; padding:3px 8px; background:#dde6f0; border-top:1px solid #003366; font-size:16px; }
+.query .asked { margin:0 0 8px; padding-left:8px; color:#444; }
+.query .said { padding-left:8px; font-size:16px; white-space:pre-wrap; }
+.query > .small { padding-left:8px; }
+.warn { color:#990000; }
+.progress { padding:6px 8px; border:1px dashed #808080; background:#ffffe8; }
+.scroll { max-height:420px; overflow:auto; margin:0 0 6px 8px; }
+table.data { border-collapse:collapse; font-size:14px; }
+/* stays in place while a wide table scrolls */
+.scroll .caption { position:sticky; left:0; width:fit-content; margin:0 0 3px; font-size:14px; }
+table.data th, table.data td { padding:2px 10px; border:1px solid #808080; text-align:left; white-space:nowrap; }
+table.data th { background:#003366; color:#fff; }
+table.data tr:nth-child(odd) td { background:#f0f0e8; }
+table.data .num { text-align:right; }
+details { margin:6px 0 0 8px; }
+summary { width:fit-content; color:#0000cc; text-decoration:underline; cursor:pointer; }
+details h4 { margin:10px 0 2px; font-size:14px; color:#003366; }
+pre { margin:0; padding:6px 8px; max-height:300px; overflow:auto; border:1px solid #808080; background:#f4f4ec; white-space:pre-wrap; overflow-wrap:anywhere; font:12px/1.45 "Courier New",monospace; }
+.chart { margin:0 0 10px 8px; }
+.chart .controls { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; margin-bottom:4px; }
+.chart select, .chart input { font:12px Verdana,sans-serif; margin:0; vertical-align:middle; }
+.chart .ys label { margin-right:8px; white-space:nowrap; }
+.chart svg { display:block; max-width:100%; height:auto; }
+.chart p, .scroll .caption .small { margin:2px 0 0; }
+.caption button { margin-left:8px; }
+footer { padding:8px 20px 14px; border-top:1px solid #808080; text-align:center; }
+footer p { margin:0; }
+@media (max-width:680px) { #columns { flex-direction:column; } #side { width:100%; padding-bottom:0; } main { width:100%; padding-left:20px; } }
+</style>
+</head>
+<body>
+<div id="page">
+<div id="banner">
+  <h1 data-text="title"></h1>
+  <p>Statcast &amp; Retrosheet</p>
+</div>
+<div id="columns">
+<div id="side">
+  <div class="box"><h2 data-text="questions"></h2><div id="none" data-text="noQuestions"></div><ol id="index" hidden></ol></div>
+  <div class="box"><h2 data-text="examples"></h2><ol id="examples"></ol></div>
+  <div class="box"><h2 data-text="data"></h2><div id="status"></div></div>
+</div>
+<main>
+  <h2 class="section" data-text="query"></h2>
+  <p data-text="intro"></p>
+  <form id="form"><fieldset>
+    <legend data-text="enterQuestion"></legend>
+    <textarea id="input"></textarea>
+    <button class="gray" id="send" data-text="ask"></button>
+    <span class="small" data-text="keys"></span>
+  </fieldset></form>
+  <h2 class="section" data-text="results"></h2>
+  <div id="log"><p id="empty" data-text="empty"></p></div>
+</main>
+</div>
+<footer class="small">
+  <p>The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at 20 Sunset Rd., Newark, DE 19711.</p>
+</footer>
+</div>
+<script>
+const t = {
+  title: 'Baseball Data Query System', questions: 'Questions', noQuestions: 'No questions yet.', examples: 'Example Questions', data: 'Data',
+  query: 'Query', results: 'Results', enterQuestion: 'Enter a question', ask: 'Submit', keys: 'Enter: submit | Shift+Enter: new line',
+  intro: 'Type a question. A language model on this PC writes the SQL, and the program runs it on the original data. Naming the season, regular season or not, and a minimum makes the answer more accurate.',
+  empty: 'Results appear here, newest first.',
+  exampleList: ['Who was the pitcher when Babe Ruth hit his third home run in 1920?', 'Who are the top 10 pitchers in sweeper whiff rate against left-handed batters in the 2025 regular season? Minimum 50 swings.', 'How many home runs did Aaron Judge hit in away games in the 2022 regular season?'],
+  opening: 'Opening the data...', model: 'Model',
+  pitches: s => `${s.pitches} pitches, ${s.pitch_days[0]} to ${s.pitch_days[1]}`, plays: s => `${s.plays} plays, ${s.play_years[0]} to ${s.play_years[1]}`,
+  modelName: s => `${s.model} (runs on this PC)`,
+  steps: {prepare: 'preparing', server: 'starting the model server', sql: 'writing SQL', query: 'querying the data', recheck: 'checking the conditions again', answer: 'writing the answer'},
+  progress: (step, seconds) => `Working: ${step} (${seconds} s elapsed, usually 15 to 60 s)`,
+  number: n => `Query ${n}`, caption: (n, rows, cut) => `Table ${n}. Query result (${rows} ${rows === 1 ? 'row' : 'rows'}${cut ? ', later rows omitted' : ''})`,
+  evidence: 'Show evidence and SQL', reading: 'How the question was read (written by the model)', sql: 'SQL (written by the model, run by the program)', files: 'Original files read',
+  source: s => `${s.path}\n  ${s.files} ${s.files === 1 ? 'file' : 'files'}; rows matching the SQL out of ${s.rows.toLocaleString()}`,
+  rewrites: 'Why the SQL was checked again', check: 'Check it yourself', rerun: 'Run the SQL again', rerunHelp: 'Runs the same SQL without the model and compares the result.',
+  same: r => `Same result (${r.rows} ${r.rows === 1 ? 'row' : 'rows'}, ${r.seconds} s, no model used).`, different: 'The result is different. The data may have changed, or tied rows may be in another order.',
+  input: 'Full text given to the model', failed: e => `No answer. ${e}`,
+  missing: m => `Caution: part of the question was not found in the SQL (${m}). The values below may be for different conditions.`,
+  hidden: w => `The model's sentence is not shown because it does not match the query result (${w}).`, seconds: s => `Took ${s} s`,
+  choose: name => `More than one player is named ${name}. Which one do you mean?`, years: p => p.first === p.last ? `${p.first}` : `${p.first}–${p.last}`,
+  role: {batter: 'batter', pitcher: 'pitcher'}, player: p => `Player: ${p}`,
+  chartType: 'Chart:', line: 'Line', bar: 'Bar', scatter: 'Scatter', tableOnly: 'Table only', columnNames: 'Column names',
+  groups: 'Groups:', noGroups: 'none', png: 'Download PNG', csv: 'Download CSV', saved: path => `Saved to ${path}`,
+  pickY: 'Tick at least one Y column.', noPoints: 'Nothing to draw with these columns.',
+};
+const $ = id => document.getElementById(id);
+const results = [];
+let current = null, status = null;
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function showStep(step) { if (current) current.step = step; tick(); }
+function tick() {
+  if (current) current.node.textContent = t.progress(t.steps[current.step], Math.round((Date.now() - current.start) / 1000));
+}
+
+function cell(value) {
+  if (value === null) return '';
+  return typeof value === 'number' && !Number.isInteger(value) ? +value.toFixed(3) : value;
+}
+
+function table(result, number) {
+  const box = el('div', undefined, 'scroll'), grid = el('table', undefined, 'data'), head = el('tr');
+  const numeric = result.columns.map((_, i) => result.rows.every(r => r[i] === null || typeof r[i] === 'number'));
+  const caption = el('div', t.caption(number, result.rows.length, result.truncated), 'caption'), csv = el('button', t.csv, 'gray'), note = el('p', '', 'small');
+  const name = fileName(number, result.columns, 'csv');
+  csv.onclick = () => saveFile(result.truncated ? name.replace('.csv', `_first${result.rows.length}.csv`) : name, csvText(result), 'csv', note);
+  caption.append(csv, note);
+  box.append(caption, grid);
+  result.columns.forEach((c, i) => head.append(el('th', c, numeric[i] ? 'num' : '')));
+  grid.append(head);
+  for (const row of result.rows) {
+    const tr = el('tr');
+    row.forEach((v, i) => tr.append(el('td', cell(v), numeric[i] ? 'num' : '')));
+    grid.append(tr);
+  }
+  return box;
+}
+
+// ---------- Charts in the style of matplotlib's defaults: 640 x 480 pixels at 100 dpi ----------
+const COLORS = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf'];
+const PT = 100 / 72, SIZE = 10 * PT, TICK = 3.5 * PT, PAD = 3.5 * PT, LINE_WIDTH = (0.8 * PT).toFixed(2);
+const FONT = 'DejaVu Sans, Verdana, sans-serif';  // matplotlib's font, or the closest one installed
+const TIME = /(^|_)(season|year|month|date|day|inning|week|game_number)$/i, DATE = /^\d{4}-\d\d-\d\d$/, ID = /(^|_)(id|pk|mlbam|retro)$/i;
+const COLUMNS = -1;  // x is the column names of a one-row result
+const SVG = 'http://www.w3.org/2000/svg';
+const measurer = document.createElement('canvas').getContext('2d');
+let chartCount = 0;
+
+function textWidth(text, size = SIZE) { measurer.font = `${size}px ${FONT}`; return measurer.measureText(String(text)).width; }
+function svgEl(tag, attrs, text) {
+  const node = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+const isNumbers = values => values.some(v => v !== null) && values.every(v => v === null || typeof v === 'number');
+const isDates = values => values.some(v => v !== null) && values.every(v => v === null || (typeof v === 'string' && DATE.test(v)));
+
+// time, number or text, from the column name and its values
+function columnKinds(result) {
+  return result.columns.map((name, i) => {
+    const values = result.rows.map(r => r[i]);
+    if (TIME.test(name) || isDates(values)) return 'time';
+    return isNumbers(values) ? 'number' : 'text';
+  });
+}
+
+// The first number column, and the others that measure the same thing: judge_home_runs and ohtani_home_runs.
+// the words the names end with in common: kevin_mcgonigle_hits and sal_stewart_hits -> hits
+function commonEnding(names) {
+  const words = names.map(n => n.toLowerCase().split('_').reverse()), shared = [];
+  for (let k = 0; words.every(w => k < w.length && w[k] === words[0][k]); k++) shared.unshift(words[0][k]);
+  return shared.join('_');
+}
+function sameMeasure(result, numbers) {
+  return numbers.filter(i => i === numbers[0] || commonEnding([result.columns[i], result.columns[numbers[0]]]));
+}
+
+const distinct = (result, i) => new Set(result.rows.map(r => r[i])).size;
+// a column can split the rows into groups if it is not a measure: text, or a time column with at most 20 values
+function groupColumns(result, x) {
+  const kinds = columnKinds(result);
+  return [...result.columns.keys()].filter(i => i !== x && (kinds[i] === 'text' || (kinds[i] === 'time' && distinct(result, i) <= 20)));
+}
+
+// the column of the SQL's last ORDER BY, by name or position: a ranking is drawn by what it ranks
+function sortedColumn(result, sql) {
+  const match = [...(sql || '').matchAll(/order\s+by\s+([\w."]+)/gi)].pop();
+  if (!match) return -1;
+  const name = match[1].replace(/"/g, '').split('.').pop().toLowerCase();
+  return /^\d+$/.test(name) ? +name - 1 : result.columns.findIndex(c => c.toLowerCase() === name);
+}
+
+function chartDefaults(result, sql) {
+  const kinds = columnKinds(result), all = [...result.columns.keys()];
+  const numbers = all.filter(i => kinds[i] === 'number' && !ID.test(result.columns[i]));
+  if (result.rows.length === 1) {
+    const ys = numbers.length ? sameMeasure(result, numbers) : [];
+    return ys.length > 1 ? {type: 'bar', x: COLUMNS, ys, group: null} : null;
+  }
+  // x: the time column with the most values (game_number rather than season), else a text column, else a number
+  const times = all.filter(i => kinds[i] === 'time').sort((a, b) => distinct(result, b) - distinct(result, a));
+  const x = times[0] ?? all.find(i => kinds[i] === 'text') ?? numbers[0];
+  const sorted = sortedColumn(result, sql), rest = numbers.filter(i => i !== x).sort((a, b) => (b === sorted) - (a === sorted));
+  if (x === undefined || !rest.length) return null;
+  const group = kinds[x] !== 'time' ? null : groupColumns(result, x).find(i => kinds[i] === 'text') ?? groupColumns(result, x)[0] ?? null;
+  return {type: kinds[x] === 'time' ? 'line' : kinds[x] === 'text' ? 'bar' : 'scatter', x, ys: sameMeasure(result, rest), group};
+}
+
+// Series of [x position, y, x value]; x is a number, a date in milliseconds, or the index of a category.
+function chartData(result, s) {
+  const {rows, columns} = result;
+  if (s.x === COLUMNS) {
+    return {xKind: 'category', categories: s.ys.map(i => columns[i]),
+            series: [{name: '', points: s.ys.map((i, n) => [n, rows[0][i], columns[i]]).filter(p => p[1] !== null)}]};
+  }
+  const xs = rows.map(r => r[s.x]);
+  const xKind = s.type !== 'bar' && isNumbers(xs) ? 'linear' : s.type !== 'bar' && isDates(xs) ? 'date' : 'category';
+  let categories = [], position = v => v;
+  if (xKind === 'category') {
+    categories = [...new Set(xs.filter(v => v !== null).map(String))];
+    if (isNumbers(xs)) categories.sort((a, b) => a - b);
+    else if (isDates(xs)) categories.sort();
+    position = v => categories.indexOf(String(v));
+  } else if (xKind === 'date') position = v => Date.parse(v);
+  const groups = s.group === null ? [null] : [...new Set(rows.map(r => r[s.group]))];
+  const series = [];
+  for (const g of groups) {
+    for (const y of s.ys) {
+      const points = rows.filter(r => (g === null || r[s.group] === g) && r[s.x] !== null && r[y] !== null)
+                         .map(r => [position(r[s.x]), r[y], r[s.x]]);
+      if (s.type === 'line') points.sort((a, b) => a[0] - b[0]);
+      const name = [g === null ? '' : String(g), g === null || s.ys.length > 1 ? columns[y] : ''].filter(Boolean).join(' ');
+      series.push({name, points});
+    }
+  }
+  return {xKind, categories, series};
+}
+
+// matplotlib: 5% margin on each side; a single value is widened first
+function limits(values) {
+  let lo = Math.min(...values), hi = Math.max(...values);
+  if (lo === hi) { const pad = lo === 0 ? 0.05 : Math.abs(lo) * 0.05; lo -= pad; hi += pad; }
+  const m = 0.05 * (hi - lo);
+  return [lo - m, hi + m];
+}
+// bars start at zero, with no margin on that side
+function barLimits(values) {
+  const lo = Math.min(0, ...values), hi = Math.max(0, ...values), m = 0.05 * (hi - lo || 1);
+  return [lo < 0 ? lo - m : 0, hi > 0 ? hi + m : 0];
+}
+// at most 10 ticks on steps of 1, 2, 2.5 or 5 times a power of ten; whole numbers when every value is whole
+function niceTicks(lo, hi, whole) {
+  const raw = (hi - lo) / 9, power = 10 ** Math.floor(Math.log10(raw));
+  let step = (whole ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10]).map(x => x * power).find(x => x >= raw * (1 - 1e-9));
+  if (whole) step = Math.max(1, step);
+  const ticks = [];
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-9; v += step) ticks.push(+v.toPrecision(12));
+  let decimals = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+  if (+step.toFixed(decimals) !== +step.toPrecision(12)) decimals += 1;
+  return ticks.map(v => [v, (v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(decimals)]);
+}
+function dateTicks(lo, hi) {
+  const day = 864e5, span = (hi - lo) / day, ticks = [];
+  if (span > 3 * 365) {
+    const step = [1, 2, 5, 10, 20, 50].find(s => span / 365 / s <= 8) ?? 100;
+    for (let y = Math.ceil(new Date(lo).getUTCFullYear() / step) * step, t; (t = Date.UTC(y, 0, 1)) <= hi; y += step) if (t >= lo) ticks.push([t, String(y)]);
+  } else if (span > 60) {
+    const step = [1, 2, 3, 4, 6].find(s => span / 30.4 / s <= 7) ?? 12;
+    for (let y = new Date(lo).getUTCFullYear(), m = new Date(lo).getUTCMonth(), t; (t = Date.UTC(y, m, 1)) <= hi; m === 11 ? (m = 0, y++) : m++) {
+      if (t >= lo && m % step === 0) ticks.push([t, new Date(t).toISOString().slice(0, 7)]);
+    }
+  } else {
+    const step = [1, 2, 3, 7, 14].find(s => span / s <= 5) ?? 30;
+    for (let t = Math.ceil(lo / day) * day; t <= hi; t += step * day) ticks.push([t, new Date(t).toISOString().slice(0, 10)]);
+  }
+  return ticks;
+}
+const short = label => { label = String(label); return label.length > 24 ? label.slice(0, 23) + '\u2026' : label; };
+
+// room: pixels kept free above the bars when the legend would cover one
+function plot(result, s, room = 0) {
+  const data = chartData(result, s), series = data.series.filter(x => x.points.length), all = series.flatMap(x => x.points);
+  if (!all.length) return null;
+  let [y0, y1] = s.type === 'bar' ? barLimits(all.map(p => p[1])) : limits(all.map(p => p[1]));
+  if (room) y1 += (y1 - y0) * room / (369.6 - room);
+  const yTicks = niceTicks(y0, y1, false).filter(([v]) => v >= y0 - 1e-9 && v <= y1 + 1e-9);
+  let x0, x1, xTicks;
+  if (data.xKind === 'category') {
+    const n = data.categories.length, every = Math.ceil(n / 40);
+    [x0, x1] = s.type === 'bar' ? [-0.4 - 0.05 * (n - 0.2), n - 0.6 + 0.05 * (n - 0.2)] : n === 1 ? [-0.5, 0.5] : limits([0, n - 1]);
+    xTicks = data.categories.map((c, i) => [i, short(c)]).filter((_, i) => i % every === 0);
+  } else {
+    [x0, x1] = limits(all.map(p => p[0]));
+    xTicks = data.xKind === 'date' ? dateTicks(x0, x1)
+           : niceTicks(x0, x1, all.every(p => Number.isInteger(p[0]))).filter(([v]) => v >= x0 - 1e-9 && v <= x1 + 1e-9);
+  }
+  // figure layout of plt.subplots(): axes from 12.5% to 90% across and 11% to 88% up, widened only when labels need room
+  const yLabels = Math.max(0, ...yTicks.map(([, l]) => textWidth(l)));
+  const left = Math.max(80, TICK + PAD + yLabels + 4 * PT + SIZE + 8), right = 576, top = 57.6, ah = 369.6, aw = right - left;
+  const slot = aw / (x1 - x0) * (xTicks.length > 1 ? xTicks[1][0] - xTicks[0][0] : 1);
+  const rotate = data.xKind === 'category' && xTicks.some(([, l]) => textWidth(l) > slot * 0.95);
+  const xLabels = rotate ? Math.max(...xTicks.map(([, l]) => textWidth(l))) * Math.SQRT1_2 + SIZE * Math.SQRT1_2 : SIZE;
+  const W = 640, H = top + ah + Math.max(52.8, TICK + PAD + xLabels + 4 * PT + SIZE + 8);
+  const X = v => left + (v - x0) / (x1 - x0) * aw, Y = v => top + (y1 - v) / (y1 - y0) * ah;
+  const svg = svgEl('svg', {xmlns: SVG, width: W, height: H, viewBox: `0 0 ${W} ${H}`, 'font-family': FONT, 'font-size': SIZE.toFixed(2), fill: '#000'});
+  svg.append(svgEl('rect', {width: W, height: H, fill: '#fff'}));
+  const xName = s.x === COLUMNS ? '' : result.columns[s.x];
+  // judge_home_runs and ohtani_home_runs are labeled home_runs; the legend or the x axis names each
+  const shared = s.ys.length > 1 ? commonEnding(s.ys.map(i => result.columns[i])) : '';
+  const yNames = shared ? [shared] : s.ys.map(i => result.columns[i]);
+  svg.append(svgEl('text', {x: left + aw / 2, y: top - 6 * PT, 'text-anchor': 'middle', 'font-size': (12 * PT).toFixed(2)},
+                   xName ? `${yNames.join(', ')} by ${xName}` : 'Query result'));
+  const id = `clip${++chartCount}`, clip = svgEl('clipPath', {id});
+  clip.append(svgEl('rect', {x: left, y: top, width: aw, height: ah}));
+  const plotArea = svgEl('g', {'clip-path': `url(#${id})`});
+  svg.append(clip, plotArea);
+  const hover = (node, p) => { node.append(svgEl('title', {}, `${p[2]}: ${cell(p[1])}`)); return node; };
+  series.forEach((sr, j) => {
+    const color = COLORS[j % COLORS.length];
+    if (s.type === 'bar') {
+      const w = 0.8 / series.length;
+      for (const p of sr.points) {
+        const center = p[0] - 0.4 + w * (j + 0.5), top0 = Y(Math.max(p[1], 0));
+        plotArea.append(hover(svgEl('rect', {x: X(center - w / 2), y: top0, width: X(w) - X(0), height: Math.abs(Y(p[1]) - Y(0)), fill: color}), p));
+      }
+    } else if (s.type === 'line') {
+      plotArea.append(svgEl('polyline', {points: sr.points.map(p => `${X(p[0]).toFixed(2)},${Y(p[1]).toFixed(2)}`).join(' '),
+                                         fill: 'none', stroke: color, 'stroke-width': (1.5 * PT).toFixed(2), 'stroke-linejoin': 'round', 'stroke-linecap': 'square'}));
+      for (const p of sr.points) plotArea.append(hover(svgEl('circle', {cx: X(p[0]), cy: Y(p[1]), r: sr.points.length === 1 ? 3 : 6, fill: sr.points.length === 1 ? color : 'transparent'}), p));
+    } else {
+      for (const p of sr.points) plotArea.append(hover(svgEl('circle', {cx: X(p[0]), cy: Y(p[1]), r: 3 * PT, fill: color}), p));
+    }
+  });
+  svg.append(svgEl('rect', {x: left, y: top, width: aw, height: ah, fill: 'none', stroke: '#000', 'stroke-width': LINE_WIDTH}));
+  for (const [v, label] of xTicks) {
+    const x = X(v), y = top + ah;
+    svg.append(svgEl('line', {x1: x, y1: y, x2: x, y2: y + TICK, stroke: '#000', 'stroke-width': LINE_WIDTH}));
+    svg.append(rotate
+      ? svgEl('text', {x, y: y + TICK + PAD + SIZE * 0.6, 'text-anchor': 'end', transform: `rotate(-45 ${x} ${y + TICK + PAD + SIZE * 0.6})`}, label)
+      : svgEl('text', {x, y: y + TICK + PAD + SIZE * 0.8, 'text-anchor': 'middle'}, label));
+  }
+  for (const [v, label] of yTicks) {
+    const y = Y(v);
+    svg.append(svgEl('line', {x1: left - TICK, y1: y, x2: left, y2: y, stroke: '#000', 'stroke-width': LINE_WIDTH}));
+    svg.append(svgEl('text', {x: left - TICK - PAD, y: y + SIZE * 0.36, 'text-anchor': 'end'}, label));
+  }
+  if (xName) svg.append(svgEl('text', {x: left + aw / 2, y: top + ah + TICK + PAD + xLabels + 4 * PT + SIZE * 0.8, 'text-anchor': 'middle'}, xName));
+  const yx = left - TICK - PAD - yLabels - 4 * PT;
+  svg.append(svgEl('text', {x: 0, y: 0, 'text-anchor': 'middle', transform: `translate(${yx} ${top + ah / 2}) rotate(-90)`}, yNames.join(', ')));
+  if (series.length > 1) {
+    const box = legend(series, s.type, {left, top, aw, ah, X, Y});
+    if (box.covers && s.type === 'bar' && !room) return plot(result, s, box.height + SIZE);
+    svg.append(box);
+  }
+  return svg;
+}
+
+// matplotlib's loc='best': the corner that covers the fewest points
+function legend(series, type, {left, top, aw, ah, X, Y}) {
+  const shown = series.slice(0, 10).map(x => x.name), pad = 0.4 * SIZE, handle = 2 * SIZE, gap = 0.8 * SIZE, row = 1.5 * SIZE;
+  if (series.length > 10) shown.push(`\u2026 ${series.length - 10} more`);
+  const w = 2 * pad + handle + gap + Math.max(...shown.map(n => textWidth(short(n)))), h = 2 * pad + shown.length * row - 0.5 * SIZE;
+  const corners = [[left + aw - 0.5 * SIZE - w, top + 0.5 * SIZE], [left + 0.5 * SIZE, top + 0.5 * SIZE],
+                   [left + 0.5 * SIZE, top + ah - 0.5 * SIZE - h], [left + aw - 0.5 * SIZE - w, top + ah - 0.5 * SIZE - h]];
+  // what is drawn, as boxes: whole bars, markers, and points along each line
+  const boxes = [];
+  series.forEach((sr, j) => {
+    const pts = sr.points.map(p => [X(p[0]), Y(p[1])]);
+    if (type === 'bar') {
+      const bw = (X(0.8 / series.length) - X(0)), zero = Y(0);
+      sr.points.forEach((p, k) => { const cx = X(p[0] - 0.4 + 0.8 / series.length * (j + 0.5)); boxes.push([cx - bw / 2, Math.min(pts[k][1], zero), cx + bw / 2, Math.max(pts[k][1], zero)]); });
+    } else {
+      pts.forEach(([px, py], k) => {
+        boxes.push([px - 3, py - 3, px + 3, py + 3]);
+        if (type === 'line' && k) for (let f = 0.1; f < 1; f += 0.1) {
+          const qx = pts[k - 1][0] + (px - pts[k - 1][0]) * f, qy = pts[k - 1][1] + (py - pts[k - 1][1]) * f;
+          boxes.push([qx - 1, qy - 1, qx + 1, qy + 1]);
+        }
+      });
+    }
+  });
+  const covered = ([x, y]) => boxes.reduce((sum, [a, b, c, d]) =>
+    sum + Math.max(0, Math.min(c, x + w) - Math.max(a, x)) * Math.max(0, Math.min(d, y + h) - Math.max(b, y)), 0);
+  const [x, y] = corners.reduce((best, c) => covered(c) < covered(best) ? c : best);
+  const g = svgEl('g', {});
+  g.covers = covered([x, y]) > 0;
+  g.height = h;
+  g.append(svgEl('rect', {x, y, width: w, height: h, rx: 2, fill: '#fff', 'fill-opacity': 0.8, stroke: '#cccccc', 'stroke-width': 1}));
+  shown.forEach((name, i) => {
+    const cy = y + pad + i * row + SIZE * 0.5, hx = x + pad, color = COLORS[i % COLORS.length];
+    if (i < 10) {
+      if (type === 'line') g.append(svgEl('line', {x1: hx, y1: cy, x2: hx + handle, y2: cy, stroke: color, 'stroke-width': (1.5 * PT).toFixed(2)}));
+      else if (type === 'bar') g.append(svgEl('rect', {x: hx, y: cy - 0.35 * SIZE, width: handle, height: 0.7 * SIZE, fill: color}));
+      else g.append(svgEl('circle', {cx: hx + handle / 2, cy, r: 3 * PT, fill: color}));
+    }
+    g.append(svgEl('text', {x: hx + handle + gap, y: cy + SIZE * 0.36}, short(name)));
+  });
+  return g;
+}
+const fileName = (number, words, ext) => `query${number}_${words.join('_').replace(/[^A-Za-z0-9-]+/g, '_').slice(0, 60)}.${ext}`;
+async function saveFile(name, content, kind, note) {
+  note.textContent = '';
+  const saved = await pywebview.api.save_file(name, content, kind);
+  note.textContent = saved.error ? saved.error : saved.path ? t.saved(saved.path) : '';
+  note.className = 'small' + (saved.error ? ' warn' : '');
+}
+async function savePng(svg, name, note) {
+  const image = new Image(), w = +svg.getAttribute('width'), h = +svg.getAttribute('height');
+  image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  await image.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = w * 2; canvas.height = h * 2;  // twice the size, sharp in documents
+  const c = canvas.getContext('2d');
+  c.scale(2, 2);
+  c.drawImage(image, 0, 0, w, h);
+  await saveFile(name, canvas.toDataURL('image/png').split(',')[1], 'png', note);
+}
+function csvText(result) {
+  const field = v => { if (v === null) return ''; const s = String(v); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  return [result.columns, ...result.rows].map(r => r.map(field).join(',')).join('\r\n') + '\r\n';
+}
+
+function chartBox(result) {
+  const r = result.out.result;
+  if (result.chart === undefined) result.chart = chartDefaults(r, result.out.sql);
+  if (!result.chart) return null;
+  const s = result.chart, box = el('div', undefined, 'chart'), controls = el('div', undefined, 'controls small'), figure = el('div'), note = el('p', '', 'small');
+  const all = [...r.columns.keys()];
+  const fill = () => {
+    controls.replaceChildren();
+    const select = (label, options, value, set) => {
+      const node = el('select'), wrap = el('label', label + ' ');
+      for (const [v, text] of options) { const o = el('option', text); o.value = String(v); node.append(o); }
+      node.value = String(value);
+      node.onchange = () => { set(node.value); fill(); };
+      wrap.append(node);
+      controls.append(wrap);
+    };
+    select(t.chartType, [['line', t.line], ['bar', t.bar], ['scatter', t.scatter], ['none', t.tableOnly]], s.type, v => { s.type = v; });
+    const xOptions = all.map(i => [i, r.columns[i]]);
+    if (r.rows.length === 1) xOptions.unshift([COLUMNS, t.columnNames]);
+    select('X:', xOptions, s.x, v => {
+      s.x = +v;
+      s.ys = s.ys.filter(i => i !== s.x);
+      if (s.group === s.x) s.group = null;
+      if (!s.ys.length) { const first = all.find(i => i !== s.x && isNumbers(r.rows.map(row => row[i]))); if (first !== undefined) s.ys = [first]; }
+    });
+    const yBox = el('span', 'Y: ', 'ys');
+    for (const i of all.filter(i => i !== s.x && isNumbers(r.rows.map(row => row[i])))) {
+      const label = el('label'), box2 = el('input');
+      box2.type = 'checkbox'; box2.checked = s.ys.includes(i);
+      box2.onchange = () => { s.ys = box2.checked ? [...s.ys, i].sort((a, b) => a - b) : s.ys.filter(y => y !== i); fill(); };
+      label.append(box2, ' ' + r.columns[i]);
+      yBox.append(label);
+    }
+    controls.append(yBox);
+    if (s.x !== COLUMNS) {
+      const groups = groupColumns(r, s.x);
+      if (groups.length) select(t.groups, [['', t.noGroups], ...groups.map(i => [i, r.columns[i]])], s.group ?? '', v => { s.group = v === '' ? null : +v; });
+    }
+    const svg = s.type !== 'none' && s.ys.length ? plot(r, s) : null;
+    const png = el('button', t.png, 'gray');
+    png.disabled = !svg;
+    png.onclick = () => savePng(svg, fileName(result.number, s.ys.map(i => r.columns[i]), 'png'), note);
+    controls.append(png);
+    figure.replaceChildren(svg ?? el('p', s.type === 'none' ? '' : !s.ys.length ? t.pickY : t.noPoints, 'small'));
+  };
+  fill();
+  box.append(controls, figure, note);
+  return box;
+}
+
+function evidence(result) {
+  const out = result.out, d = el('details');
+  d.open = result.open;
+  d.ontoggle = () => { result.open = d.open; };
+  d.append(el('summary', t.evidence));
+  const section = (title, text) => d.append(el('h4', title), el('pre', text));
+  section(t.reading, out.interpretation);
+  if (out.sql) section(t.sql, out.sql);
+  if (out.sources.length) section(t.files, out.sources.map(t.source).join('\n'));
+  if (out.attempts.length) section(t.rewrites, out.attempts.map((a, i) => `${i + 1}. ${a.error}`).join('\n'));
+  if (out.result) {
+    const button = el('button', t.rerun, 'gray'), r = result.rerun;
+    button.onclick = async () => {
+      button.disabled = true;
+      result.rerun = await pywebview.api.rerun(out.id);
+      draw(result);
+    };
+    d.append(el('h4', t.check), button, el('p', !r ? t.rerunHelp : r.error ? r.error : r.same ? t.same(r) : t.different, 'small'));
+  }
+  const full = el('details');
+  full.append(el('summary', t.input),
+              el('pre', [...out.sql_messages, ...out.answer_messages].map(m => `[${m.role}]\n${m.content}`).join('\n\n')));
+  d.append(full);
+  return d;
+}
+
+function draw(result) {
+  const {entry, out, number} = result;
+  entry.replaceChildren(el('h3', t.number(number)), el('p', result.question, 'asked'));
+  if (!out) { entry.append(current.node); tick(); return; }
+  if (out.error) entry.append(el('p', t.failed(out.error), 'said warn'));
+  else if (out.choose) {
+    const {name, players} = out.choose;
+    entry.append(el('p', t.choose(name), 'said'));
+    for (const p of players) {
+      const button = el('button', `${name}, ${t.years(p)} (${t.role[p.role]})`, 'gray choice');
+      button.disabled = current !== null;
+      button.onclick = () => { result.chosen = {...result.chosen, [name]: p.label}; run(result); };
+      entry.append(button);
+    }
+    return;
+  } else {
+    entry.append(el('p', out.answer, 'said'));
+    if (out.same_name.length) entry.append(el('p', t.player(out.same_name.join(', ')), 'small'));
+    if (out.missing.length) entry.append(el('p', t.missing(out.missing.join(', ')), 'said warn'));
+    if (out.result && out.result.rows.length) {
+      const chart = chartBox(result);
+      if (chart) entry.append(chart);
+      entry.append(table(out.result, number));
+    }
+    if (out.unsupported.length) entry.append(el('p', t.hidden(out.unsupported.join(', ')), 'small'));
+    entry.append(evidence(result));
+  }
+  entry.append(el('p', t.seconds(result.seconds), 'small'));
+}
+
+async function send(question) {
+  question = question.trim();
+  if (!question || $('send').disabled) return;
+  const result = {entry: el('div', undefined, 'query'), question, number: results.length + 1, out: null, open: false, chosen: {}};
+  results.push(result);
+  if ($('empty')) $('empty').remove();
+  $('none').hidden = true;
+  $('index').hidden = false;
+  $('input').value = '';
+  result.entry.id = 'q' + result.number;
+  $('log').prepend(result.entry);
+  const item = el('li'), jump = el('button', question, 'link');
+  jump.onclick = () => result.entry.scrollIntoView();
+  item.append(jump);
+  $('index').append(item);
+  await run(result);
+}
+
+// Runs again for the same entry when the user picks one of the players who share a name.
+async function run(result) {
+  if (current) return;
+  $('send').disabled = true;
+  result.out = null;
+  result.chart = undefined;
+  current = {node: el('p', '', 'progress small'), start: Date.now(), step: 'prepare'};
+  results.forEach(draw);
+  const timer = setInterval(tick, 1000);
+  let out;
+  try { out = await pywebview.api.ask(result.question, result.chosen); } catch (error) { out = {error: String(error)}; }
+  clearInterval(timer);
+  result.seconds = Math.round((Date.now() - current.start) / 1000);
+  result.out = out;
+  current = null;
+  results.forEach(draw);
+  $('send').disabled = false;
+}
+
+function drawStatus() {
+  if (!status) { $('status').textContent = t.opening; return; }
+  if (status.error) { $('status').replaceChildren(el('span', status.error, 'warn')); return; }
+  const list = el('dl');
+  for (const [name, text] of [['Statcast', t.pitches(status)], ['Retrosheet', t.plays(status)], [t.model, t.modelName(status)]]) {
+    list.append(el('dt', name), el('dd', text));
+  }
+  $('status').replaceChildren(list);
+}
+
+$('form').onsubmit = e => { e.preventDefault(); send($('input').value); };
+$('input').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send($('input').value); } };
+window.addEventListener('pywebviewready', async () => { status = await pywebview.api.status(); drawStatus(); });
+document.querySelectorAll('[data-text]').forEach(node => { node.textContent = t[node.dataset.text]; });
+$('input').setAttribute('aria-label', t.enterQuestion);
+$('examples').append(...t.exampleList.map(question => {
+  const item = el('li'), button = el('button', question, 'link example');
+  button.onclick = () => send(question);
+  item.append(button);
+  return item;
+}));
+drawStatus();
+$('input').focus();
+</script>
+</body>
+</html>

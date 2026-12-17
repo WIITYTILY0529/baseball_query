@@ -1,0 +1,3369 @@
+[
+ {
+  "id": "R1",
+  "set": "exam",
+  "source": "retrosheet",
+  "question": "Who was the opposing pitcher when Babe Ruth hit his 60th home run in 1927?",
+  "kind": "single",
+  "key": [
+   "pitcher"
+  ],
+  "external_check": "Tom Zachary",
+  "accepted_sql": [
+   "WITH h AS (SELECT *, row_number() OVER (ORDER BY date, right(gid,1), pn::INT) AS n FROM retro_plays WHERE batter='ruthb101' AND hr='1' AND gametype='regular' AND date LIKE '1927%') SELECT h.date, p.first||' '||p.last AS pitcher FROM h JOIN (SELECT DISTINCT id, first, last FROM retro_players) p ON p.id=h.pitcher WHERE n=60"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "date",
+     "pitcher"
+    ],
+    "rows": [
+     [
+      "19270930",
+      "Tom Zachary"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R2",
+  "set": "exam",
+  "source": "retrosheet",
+  "question": "On what date, and against which pitcher, did Roger Maris hit his 61st home run in 1961?",
+  "kind": "single",
+  "key": [
+   "date",
+   "pitcher"
+  ],
+  "external_check": "1961-10-01, Tracy Stallard",
+  "accepted_sql": [
+   "WITH h AS (SELECT *, row_number() OVER (ORDER BY date, right(gid,1), pn::INT) AS n FROM retro_plays WHERE batter='marir101' AND hr='1' AND gametype='regular' AND date LIKE '1961%') SELECT h.date, p.first||' '||p.last AS pitcher FROM h JOIN (SELECT DISTINCT id, first, last FROM retro_players) p ON p.id=h.pitcher WHERE n=61"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "date",
+     "pitcher"
+    ],
+    "rows": [
+     [
+      "19611001",
+      "Tracy Stallard"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R3",
+  "set": "exam",
+  "source": "retrosheet",
+  "question": "How many strikeouts did Nolan Ryan record in the 1973 regular season?",
+  "kind": "single",
+  "key": [
+   "k"
+  ],
+  "external_check": "383",
+  "accepted_sql": [
+   "SELECT count(*) AS k FROM retro_plays WHERE gametype='regular' AND date LIKE '1973%' AND pitcher='ryann001' AND k='1'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "k"
+    ],
+    "rows": [
+     [
+      383
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R4",
+  "set": "exam",
+  "source": "retrosheet",
+  "question": "How many intentional walks did Barry Bonds receive in the 2004 regular season?",
+  "kind": "single",
+  "key": [
+   "ibb"
+  ],
+  "external_check": "120",
+  "accepted_sql": [
+   "SELECT count(*) AS ibb FROM retro_plays WHERE gametype='regular' AND date LIKE '2004%' AND batter='bondb001' AND iw='1'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "ibb"
+    ],
+    "rows": [
+     [
+      120
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R5",
+  "set": "exam",
+  "source": "retrosheet",
+  "question": "How many home runs did Mark McGwire hit against left-handed pitchers in the 1998 regular season?",
+  "kind": "single",
+  "key": [
+   "hr"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT count(*) AS hr FROM retro_plays WHERE gametype='regular' AND date LIKE '1998%' AND batter='mcgwm001' AND hr='1' AND pithand='L'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "hr"
+    ],
+    "rows": [
+     [
+      15
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R6",
+  "set": "exam",
+  "source": "retrosheet",
+  "question": "How many hits did Ichiro get in home games in the 2001 regular season?",
+  "kind": "single",
+  "key": [
+   "hits"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT count(*) AS hits FROM retro_plays WHERE gametype='regular' AND date LIKE '2001%' AND batter='suzui001' AND top_bot='1' AND '1' IN (single,double,triple,hr)"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "hits"
+    ],
+    "rows": [
+     [
+      114
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "R7",
+  "set": "exam",
+  "source": "retrosheet",
+  "question": "How many times did Rickey Henderson steal third base in the 1982 regular season?",
+  "kind": "single",
+  "key": [
+   "sb3"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT count(*) AS sb3 FROM retro_plays WHERE gametype='regular' AND date LIKE '1982%' AND br2_pre='hendr001' AND sb3='1'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "sb3"
+    ],
+    "rows": [
+     [
+      34
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "S1",
+  "set": "exam",
+  "source": "statcast",
+  "question": "Who are the top 10 in sweeper whiff rate (whiffs / swings) against left-handed batters in the 2025 regular season? Minimum 50 swings.",
+  "kind": "list",
+  "key": [
+   "player_name",
+   "whiff_pct"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT player_name, round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')),1) AS whiff_pct, count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')) AS swings FROM statcast WHERE game_year=2025 AND game_type='R' AND stand='L' AND pitch_type='ST' GROUP BY pitcher, player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play'))>=50 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')) DESC, swings DESC LIMIT 10",
+   "SELECT player_name, round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')),1) AS whiff_pct, count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')) AS swings FROM statcast WHERE game_year=2025 AND game_type='R' AND stand='L' AND pitch_type='ST' GROUP BY pitcher, player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play'))>=50 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')) DESC, swings DESC LIMIT 10",
+   "SELECT player_name, round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')),1) AS whiff_pct, count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')) AS swings FROM statcast WHERE game_year=2025 AND game_type='R' AND stand='L' AND pitch_type='ST' GROUP BY pitcher, player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip'))>=50 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')) DESC, swings DESC LIMIT 10",
+   "SELECT player_name, round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')),1) AS whiff_pct, count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')) AS swings FROM statcast WHERE game_year=2025 AND game_type='R' AND stand='L' AND pitch_type='ST' GROUP BY pitcher, player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip'))>=50 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')) DESC, swings DESC LIMIT 10",
+   "SELECT player_name, round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','missed_bunt'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')),1) AS whiff_pct, count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')) AS swings FROM statcast WHERE game_year=2025 AND game_type='R' AND stand='L' AND pitch_type='ST' GROUP BY pitcher, player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip'))>=50 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','missed_bunt'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')) DESC, swings DESC LIMIT 10",
+   "SELECT player_name, round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','missed_bunt'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')),1) AS whiff_pct, count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')) AS swings FROM statcast WHERE game_year=2025 AND game_type='R' AND stand='L' AND pitch_type='ST' GROUP BY pitcher, player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip'))>=50 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','missed_bunt'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')) DESC, swings DESC LIMIT 10"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "player_name",
+     "whiff_pct",
+     "swings"
+    ],
+    "rows": [
+     [
+      "Moll, Sam",
+      51.0,
+      51
+     ],
+     [
+      "Holton, Tyler",
+      50.5,
+      91
+     ],
+     [
+      "Jax, Griffin",
+      48.1,
+      104
+     ],
+     [
+      "Luzardo, Jesús",
+      47.8,
+      184
+     ],
+     [
+      "Gilbert, Tyler",
+      46.1,
+      102
+     ],
+     [
+      "Hurter, Brant",
+      46.0,
+      63
+     ],
+     [
+      "Henriquez, Ronny",
+      44.8,
+      58
+     ],
+     [
+      "Fluharty, Mason",
+      44.3,
+      106
+     ],
+     [
+      "Gray, Sonny",
+      43.0,
+      135
+     ],
+     [
+      "Imanaga, Shota",
+      42.5,
+      80
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "player_name",
+     "whiff_pct",
+     "swings"
+    ],
+    "rows": [
+     [
+      "Moll, Sam",
+      51.0,
+      51
+     ],
+     [
+      "Jax, Griffin",
+      51.0,
+      104
+     ],
+     [
+      "Holton, Tyler",
+      50.5,
+      91
+     ],
+     [
+      "Luzardo, Jesús",
+      48.9,
+      184
+     ],
+     [
+      "Gilbert, Tyler",
+      48.0,
+      102
+     ],
+     [
+      "Fluharty, Mason",
+      46.2,
+      106
+     ],
+     [
+      "Hurter, Brant",
+      46.0,
+      63
+     ],
+     [
+      "Booser, Cam",
+      45.1,
+      51
+     ],
+     [
+      "Henriquez, Ronny",
+      44.8,
+      58
+     ],
+     [
+      "Fried, Max",
+      43.9,
+      57
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "player_name",
+     "whiff_pct",
+     "swings"
+    ],
+    "rows": [
+     [
+      "Moll, Sam",
+      51.0,
+      51
+     ],
+     [
+      "Holton, Tyler",
+      50.5,
+      91
+     ],
+     [
+      "Jax, Griffin",
+      48.1,
+      104
+     ],
+     [
+      "Luzardo, Jesús",
+      47.8,
+      184
+     ],
+     [
+      "Gilbert, Tyler",
+      46.1,
+      102
+     ],
+     [
+      "Hurter, Brant",
+      46.0,
+      63
+     ],
+     [
+      "Henriquez, Ronny",
+      44.8,
+      58
+     ],
+     [
+      "Fluharty, Mason",
+      43.9,
+      107
+     ],
+     [
+      "Gray, Sonny",
+      43.0,
+      135
+     ],
+     [
+      "Fried, Max",
+      42.1,
+      57
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "player_name",
+     "whiff_pct",
+     "swings"
+    ],
+    "rows": [
+     [
+      "Moll, Sam",
+      51.0,
+      51
+     ],
+     [
+      "Jax, Griffin",
+      51.0,
+      104
+     ],
+     [
+      "Holton, Tyler",
+      50.5,
+      91
+     ],
+     [
+      "Luzardo, Jesús",
+      48.9,
+      184
+     ],
+     [
+      "Gilbert, Tyler",
+      48.0,
+      102
+     ],
+     [
+      "Hurter, Brant",
+      46.0,
+      63
+     ],
+     [
+      "Fluharty, Mason",
+      45.8,
+      107
+     ],
+     [
+      "Booser, Cam",
+      45.1,
+      51
+     ],
+     [
+      "Henriquez, Ronny",
+      44.8,
+      58
+     ],
+     [
+      "Fried, Max",
+      43.9,
+      57
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "player_name",
+     "whiff_pct",
+     "swings"
+    ],
+    "rows": [
+     [
+      "Moll, Sam",
+      51.0,
+      51
+     ],
+     [
+      "Holton, Tyler",
+      50.5,
+      91
+     ],
+     [
+      "Jax, Griffin",
+      48.1,
+      104
+     ],
+     [
+      "Luzardo, Jesús",
+      47.8,
+      184
+     ],
+     [
+      "Gilbert, Tyler",
+      46.1,
+      102
+     ],
+     [
+      "Hurter, Brant",
+      46.0,
+      63
+     ],
+     [
+      "Henriquez, Ronny",
+      44.8,
+      58
+     ],
+     [
+      "Fluharty, Mason",
+      43.9,
+      107
+     ],
+     [
+      "Gray, Sonny",
+      43.0,
+      135
+     ],
+     [
+      "Fried, Max",
+      42.1,
+      57
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "player_name",
+     "whiff_pct",
+     "swings"
+    ],
+    "rows": [
+     [
+      "Moll, Sam",
+      51.0,
+      51
+     ],
+     [
+      "Jax, Griffin",
+      51.0,
+      104
+     ],
+     [
+      "Holton, Tyler",
+      50.5,
+      91
+     ],
+     [
+      "Luzardo, Jesús",
+      48.9,
+      184
+     ],
+     [
+      "Gilbert, Tyler",
+      48.0,
+      102
+     ],
+     [
+      "Hurter, Brant",
+      46.0,
+      63
+     ],
+     [
+      "Fluharty, Mason",
+      45.8,
+      107
+     ],
+     [
+      "Booser, Cam",
+      45.1,
+      51
+     ],
+     [
+      "Henriquez, Ronny",
+      44.8,
+      58
+     ],
+     [
+      "Fried, Max",
+      43.9,
+      57
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "S2",
+  "set": "exam",
+  "source": "statcast",
+  "question": "Which pitcher had the fastest average four-seam velocity in the 2024 regular season? Minimum 500 four-seamers.",
+  "kind": "single",
+  "key": [
+   "player_name",
+   "velo"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT player_name, round(avg(release_speed),1) AS velo FROM statcast WHERE game_year=2024 AND game_type='R' AND pitch_type='FF' GROUP BY pitcher, player_name HAVING count(*)>=500 ORDER BY avg(release_speed) DESC LIMIT 1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "player_name",
+     "velo"
+    ],
+    "rows": [
+     [
+      "Miller, Mason",
+      100.9
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "S3",
+  "set": "exam",
+  "source": "statcast",
+  "question": "What was the average exit velocity of the home runs Shohei Ohtani hit in the 2024 regular season?",
+  "kind": "single",
+  "key": [
+   "ev"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT round(avg(launch_speed),1) AS ev FROM statcast WHERE game_year=2024 AND game_type='R' AND batter=660271 AND events='home_run'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "ev"
+    ],
+    "rows": [
+     [
+      109.1
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "S4",
+  "set": "exam",
+  "source": "statcast",
+  "question": "Which 5 pitchers threw the most pitches of 100 mph or faster in the 2023 regular season?",
+  "kind": "list",
+  "key": [
+   "player_name",
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT player_name, count(*) AS n FROM statcast WHERE game_year=2023 AND game_type='R' AND release_speed>=100 GROUP BY pitcher, player_name ORDER BY n DESC LIMIT 5"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "player_name",
+     "n"
+    ],
+    "rows": [
+     [
+      "Duran, Jhoan",
+      474
+     ],
+     [
+      "Hicks, Jordan",
+      470
+     ],
+     [
+      "Bautista, Félix",
+      295
+     ],
+     [
+      "Chapman, Aroldis",
+      269
+     ],
+     [
+      "Doval, Camilo",
+      189
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "S5",
+  "set": "exam",
+  "source": "statcast",
+  "question": "Who are the top 5 batters in average bat speed in the 2025 regular season? Minimum 200 swings with measured bat speed.",
+  "kind": "list",
+  "key": [
+   "batter_name",
+   "bat_speed"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT p.name_first||' '||p.name_last AS batter_name, round(avg(bat_speed),1) AS bat_speed FROM statcast s JOIN player_ids p ON p.key_mlbam=s.batter WHERE game_year=2025 AND game_type='R' AND bat_speed IS NOT NULL GROUP BY s.batter, 1 HAVING count(*)>=200 ORDER BY avg(bat_speed) DESC LIMIT 5"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter_name",
+     "bat_speed"
+    ],
+    "rows": [
+     [
+      "Giancarlo Stanton",
+      79.0
+     ],
+     [
+      "Junior Caminero",
+      76.8
+     ],
+     [
+      "Riley Adams",
+      76.3
+     ],
+     [
+      "Oneil Cruz",
+      76.1
+     ],
+     [
+      "Jhonkensy Noel",
+      76.1
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H1",
+  "set": "holdout",
+  "source": "retrosheet",
+  "question": "Who was the pitcher when Hank Aaron hit his first home run of 1974?",
+  "kind": "single",
+  "key": [
+   "pitcher"
+  ],
+  "external_check": "Jack Billingham",
+  "accepted_sql": [
+   "WITH h AS (SELECT *, row_number() OVER (ORDER BY date, right(gid,1), pn::INT) AS n FROM retro_plays WHERE batter='aaroh101' AND hr='1' AND gametype='regular' AND date LIKE '1974%') SELECT h.date, p.first||' '||p.last AS pitcher FROM h JOIN (SELECT DISTINCT id, first, last FROM retro_players) p ON p.id=h.pitcher WHERE n=1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "date",
+     "pitcher"
+    ],
+    "rows": [
+     [
+      "19740404",
+      "Jack Billingham"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H2",
+  "set": "holdout",
+  "source": "retrosheet",
+  "question": "How many strikeouts did Pedro Martinez record in home games in the 1999 regular season?",
+  "kind": "single",
+  "key": [
+   "k"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT count(*) AS k FROM retro_plays WHERE gametype='regular' AND date LIKE '1999%' AND pitcher='martp001' AND k='1' AND top_bot='0'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "k"
+    ],
+    "rows": [
+     [
+      167
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H3",
+  "set": "holdout",
+  "source": "statcast",
+  "question": "How many home runs did Aaron Judge hit against left-handed pitchers in the 2024 regular season?",
+  "kind": "single",
+  "key": [
+   "hr"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT count(*) AS hr FROM statcast WHERE game_year=2024 AND game_type='R' AND batter=592450 AND events='home_run' AND p_throws='L'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "hr"
+    ],
+    "rows": [
+     [
+      16
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H4",
+  "set": "holdout",
+  "source": "statcast",
+  "question": "Which pitcher had the lowest average splitter spin rate in the 2025 regular season? Minimum 200 splitters.",
+  "kind": "single",
+  "key": [
+   "player_name",
+   "spin"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT player_name, round(avg(release_spin_rate),0) AS spin FROM statcast WHERE game_year=2025 AND game_type='R' AND pitch_type='FS' GROUP BY pitcher, player_name HAVING count(*)>=200 ORDER BY avg(release_spin_rate) LIMIT 1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "player_name",
+     "spin"
+    ],
+    "rows": [
+     [
+      "Leiter Jr., Mark",
+      675.0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "H5",
+  "set": "holdout",
+  "source": "statcast",
+  "question": "Who are the top 5 pitchers in slider whiff rate in the 2024 regular season? Minimum 200 swings.",
+  "kind": "list",
+  "key": [
+   "player_name",
+   "whiff_pct"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT player_name, round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')),1) AS whiff_pct, count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')) AS swings FROM statcast WHERE game_year=2024 AND game_type='R' AND pitch_type='SL' GROUP BY pitcher, player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play'))>=200 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')) DESC, swings DESC LIMIT 5",
+   "SELECT player_name, round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')),1) AS whiff_pct, count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')) AS swings FROM statcast WHERE game_year=2024 AND game_type='R' AND pitch_type='SL' GROUP BY pitcher, player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play'))>=200 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')) DESC, swings DESC LIMIT 5",
+   "SELECT player_name, round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')),1) AS whiff_pct, count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')) AS swings FROM statcast WHERE game_year=2024 AND game_type='R' AND pitch_type='SL' GROUP BY pitcher, player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip'))>=200 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')) DESC, swings DESC LIMIT 5",
+   "SELECT player_name, round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')),1) AS whiff_pct, count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')) AS swings FROM statcast WHERE game_year=2024 AND game_type='R' AND pitch_type='SL' GROUP BY pitcher, player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip'))>=200 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')) DESC, swings DESC LIMIT 5",
+   "SELECT player_name, round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','missed_bunt'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')),1) AS whiff_pct, count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')) AS swings FROM statcast WHERE game_year=2024 AND game_type='R' AND pitch_type='SL' GROUP BY pitcher, player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip'))>=200 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','missed_bunt'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')) DESC, swings DESC LIMIT 5",
+   "SELECT player_name, round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','missed_bunt'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')),1) AS whiff_pct, count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')) AS swings FROM statcast WHERE game_year=2024 AND game_type='R' AND pitch_type='SL' GROUP BY pitcher, player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip'))>=200 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','missed_bunt'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play','foul_bunt','missed_bunt','bunt_foul_tip')) DESC, swings DESC LIMIT 5"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "player_name",
+     "whiff_pct",
+     "swings"
+    ],
+    "rows": [
+     [
+      "Chafin, Andrew",
+      54.0,
+      213
+     ],
+     [
+      "Helsley, Ryan",
+      48.6,
+      253
+     ],
+     [
+      "Muñoz, Andrés",
+      47.2,
+      233
+     ],
+     [
+      "Hamilton, Ian",
+      44.8,
+      201
+     ],
+     [
+      "Olson, Reese",
+      44.7,
+      255
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "player_name",
+     "whiff_pct",
+     "swings"
+    ],
+    "rows": [
+     [
+      "Chafin, Andrew",
+      54.9,
+      213
+     ],
+     [
+      "Helsley, Ryan",
+      51.0,
+      253
+     ],
+     [
+      "Muñoz, Andrés",
+      48.5,
+      233
+     ],
+     [
+      "Lee, Dylan",
+      46.1,
+      284
+     ],
+     [
+      "Burnes, Corbin",
+      46.0,
+      215
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "player_name",
+     "whiff_pct",
+     "swings"
+    ],
+    "rows": [
+     [
+      "Chafin, Andrew",
+      53.7,
+      214
+     ],
+     [
+      "Helsley, Ryan",
+      48.6,
+      253
+     ],
+     [
+      "Muñoz, Andrés",
+      47.2,
+      233
+     ],
+     [
+      "Hamilton, Ian",
+      44.8,
+      201
+     ],
+     [
+      "Olson, Reese",
+      44.4,
+      257
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "player_name",
+     "whiff_pct",
+     "swings"
+    ],
+    "rows": [
+     [
+      "Chafin, Andrew",
+      54.7,
+      214
+     ],
+     [
+      "Helsley, Ryan",
+      51.0,
+      253
+     ],
+     [
+      "Muñoz, Andrés",
+      48.5,
+      233
+     ],
+     [
+      "Burnes, Corbin",
+      46.0,
+      215
+     ],
+     [
+      "Hamilton, Ian",
+      45.8,
+      201
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "player_name",
+     "whiff_pct",
+     "swings"
+    ],
+    "rows": [
+     [
+      "Chafin, Andrew",
+      53.7,
+      214
+     ],
+     [
+      "Helsley, Ryan",
+      48.6,
+      253
+     ],
+     [
+      "Muñoz, Andrés",
+      47.2,
+      233
+     ],
+     [
+      "Hamilton, Ian",
+      44.8,
+      201
+     ],
+     [
+      "Olson, Reese",
+      44.7,
+      257
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "player_name",
+     "whiff_pct",
+     "swings"
+    ],
+    "rows": [
+     [
+      "Chafin, Andrew",
+      54.7,
+      214
+     ],
+     [
+      "Helsley, Ryan",
+      51.0,
+      253
+     ],
+     [
+      "Muñoz, Andrés",
+      48.5,
+      233
+     ],
+     [
+      "Burnes, Corbin",
+      46.0,
+      215
+     ],
+     [
+      "Hamilton, Ian",
+      45.8,
+      201
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N1",
+  "set": "home_away",
+  "source": "retrosheet",
+  "question": "How many home runs did Mickey Mantle hit in home games in the 1961 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "24",
+  "accepted_sql": [
+   "SELECT count(*) AS n FROM retro_plays r JOIN retro_games g USING (gid) WHERE r.gametype='regular' AND r.date LIKE '1961%' AND r.batter='mantm101' AND r.hr='1' AND r.batteam=g.hometeam"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      24
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N2",
+  "set": "home_away",
+  "source": "retrosheet",
+  "question": "How many strikeouts did Greg Maddux record in away games in the 1995 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT count(*) AS n FROM retro_plays r JOIN retro_games g USING (gid) WHERE r.gametype='regular' AND r.date LIKE '1995%' AND r.pitcher='maddg002' AND r.k='1' AND r.pitteam=g.visteam"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      97
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N3",
+  "set": "home_away",
+  "source": "statcast",
+  "question": "How many home runs did Aaron Judge hit in away games in the 2022 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "32",
+  "accepted_sql": [
+   "SELECT count(*) AS n FROM statcast WHERE game_year=2022 AND game_type='R' AND batter=592450 AND events='home_run' AND inning_topbot='Top'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      32
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "N4",
+  "set": "home_away",
+  "source": "statcast",
+  "question": "Which 3 batters hit the most home runs in home games in the 2024 regular season?",
+  "kind": "list",
+  "key": [
+   "batter_name",
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT p.name_first||' '||p.name_last AS batter_name, count(*) AS n FROM statcast s JOIN player_ids p ON p.key_mlbam=s.batter WHERE game_year=2024 AND game_type='R' AND events='home_run' AND inning_topbot='Bot' GROUP BY s.batter,1 ORDER BY n DESC LIMIT 3"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter_name",
+     "n"
+    ],
+    "rows": [
+     [
+      "Aaron Judge",
+      31
+     ],
+     [
+      "Shohei Ohtani",
+      28
+     ],
+     [
+      "Gunnar Henderson",
+      23
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "F1",
+  "set": "final",
+  "source": "retrosheet",
+  "question": "Who was the pitcher when Sammy Sosa hit his 66th home run in 1998?",
+  "kind": "single",
+  "key": [
+   "pitcher"
+  ],
+  "external_check": "Jose Lima",
+  "accepted_sql": [
+   "WITH h AS (SELECT *, row_number() OVER (ORDER BY date,right(gid,1),pn::INT) n FROM retro_plays r WHERE gametype='regular' AND date LIKE '1998%' AND batter='sosas001' AND hr='1') SELECT p.name AS pitcher FROM h JOIN (SELECT DISTINCT id,first||' '||last AS name FROM retro_players) p ON p.id=h.pitcher WHERE n=66"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "pitcher"
+    ],
+    "rows": [
+     [
+      "Jose Lima"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "F2",
+  "set": "final",
+  "source": "retrosheet",
+  "question": "Which 3 pitchers had the most strikeouts in the 1986 regular season?",
+  "kind": "list",
+  "key": [
+   "pitcher",
+   "k"
+  ],
+  "external_check": "Scott 306, Valenzuela 242",
+  "accepted_sql": [
+   "SELECT p.name AS pitcher,count(*) AS k FROM retro_plays r JOIN (SELECT DISTINCT id,first||' '||last AS name FROM retro_players) p ON p.id=r.pitcher WHERE gametype='regular' AND date LIKE '1986%' AND k='1' GROUP BY r.pitcher,1 ORDER BY k DESC LIMIT 3"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "pitcher",
+     "k"
+    ],
+    "rows": [
+     [
+      "Mike Scott",
+      306
+     ],
+     [
+      "Mark Langston",
+      245
+     ],
+     [
+      "Fernando Valenzuela",
+      242
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "F3",
+  "set": "final",
+  "source": "retrosheet",
+  "question": "How many walks did Ted Williams draw in the 1941 regular season?",
+  "kind": "single",
+  "key": [
+   "bb"
+  ],
+  "external_check": "147",
+  "accepted_sql": [
+   "SELECT count(*) AS bb FROM retro_plays r WHERE gametype='regular' AND date LIKE '1941%' AND batter='willt103' AND walk='1'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "bb"
+    ],
+    "rows": [
+     [
+      147
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "F4",
+  "set": "final",
+  "source": "statcast",
+  "question": "What was the whiff rate on Spencer Strider's slider in the 2023 regular season?",
+  "kind": "single",
+  "key": [
+   "pct"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')),1) AS pct FROM statcast WHERE game_year=2023 AND game_type='R' AND pitch_type='SL' AND pitcher=675911",
+   "SELECT round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')),1) AS pct FROM statcast WHERE game_year=2023 AND game_type='R' AND pitch_type='SL' AND pitcher=675911"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "pct"
+    ],
+    "rows": [
+     [
+      54.6
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "pct"
+    ],
+    "rows": [
+     [
+      55.3
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "F5",
+  "set": "final",
+  "source": "statcast",
+  "question": "Who hit the most home runs against right-handed pitchers in the 2025 regular season?",
+  "kind": "single",
+  "key": [
+   "batter_name",
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT p.name_first||' '||p.name_last AS batter_name,count(*) AS n FROM statcast s JOIN player_ids p ON p.key_mlbam=s.batter WHERE game_year=2025 AND game_type='R' AND events='home_run' AND p_throws='R' GROUP BY s.batter,1 ORDER BY n DESC LIMIT 1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter_name",
+     "n"
+    ],
+    "rows": [
+     [
+      "Shohei Ohtani",
+      40
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "F6",
+  "set": "final",
+  "source": "statcast",
+  "question": "Which 5 pitchers had the highest average curveball spin rate in the 2024 regular season? Minimum 300 curveballs.",
+  "kind": "list",
+  "key": [
+   "player_name",
+   "spin"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT player_name,round(avg(release_spin_rate),0) AS spin FROM statcast WHERE game_year=2024 AND game_type='R' AND pitch_type='CU' GROUP BY pitcher,player_name HAVING count(*)>=300 ORDER BY avg(release_spin_rate) DESC LIMIT 5",
+   "SELECT player_name,round(avg(release_spin_rate),0) AS spin FROM statcast WHERE game_year=2024 AND game_type='R' AND pitch_type IN ('CU','KC') GROUP BY pitcher,player_name HAVING count(*)>=300 ORDER BY avg(release_spin_rate) DESC LIMIT 5"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "player_name",
+     "spin"
+    ],
+    "rows": [
+     [
+      "Lugo, Seth",
+      3283.0
+     ],
+     [
+      "Maton, Phil",
+      3165.0
+     ],
+     [
+      "Civale, Aaron",
+      3124.0
+     ],
+     [
+      "Morton, Charlie",
+      3085.0
+     ],
+     [
+      "Johnson, Pierce",
+      2980.0
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "player_name",
+     "spin"
+    ],
+    "rows": [
+     [
+      "Lugo, Seth",
+      3283.0
+     ],
+     [
+      "Maton, Phil",
+      3165.0
+     ],
+     [
+      "Civale, Aaron",
+      3124.0
+     ],
+     [
+      "Morton, Charlie",
+      3085.0
+     ],
+     [
+      "Johnson, Pierce",
+      2980.0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "W1",
+  "set": "whiff",
+  "source": "statcast",
+  "question": "Which 3 pitchers had the highest changeup whiff rate against right-handed batters in the 2023 regular season? Minimum 100 swings.",
+  "kind": "list",
+  "key": [
+   "player_name",
+   "pct"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT player_name,round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')),1) AS pct FROM statcast WHERE game_year=2023 AND game_type='R' AND pitch_type='CH' AND stand='R' GROUP BY pitcher,player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play'))>=100 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')) DESC LIMIT 3",
+   "SELECT player_name,round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')),1) AS pct FROM statcast WHERE game_year=2023 AND game_type='R' AND pitch_type='CH' AND stand='R' GROUP BY pitcher,player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play'))>=100 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')) DESC LIMIT 3"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "player_name",
+     "pct"
+    ],
+    "rows": [
+     [
+      "McClanahan, Shane",
+      53.1
+     ],
+     [
+      "Williams, Devin",
+      51.5
+     ],
+     [
+      "Martinez, Nick",
+      48.9
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "player_name",
+     "pct"
+    ],
+    "rows": [
+     [
+      "McClanahan, Shane",
+      54.8
+     ],
+     [
+      "Williams, Devin",
+      52.8
+     ],
+     [
+      "Skubal, Tarik",
+      51.2
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "W2",
+  "set": "whiff",
+  "source": "statcast",
+  "question": "What was the whiff rate on Tarik Skubal's changeup in the 2024 regular season?",
+  "kind": "single",
+  "key": [
+   "pct"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')),1) AS pct FROM statcast WHERE game_year=2024 AND game_type='R' AND pitch_type='CH' AND pitcher=669373",
+   "SELECT round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')),1) AS pct FROM statcast WHERE game_year=2024 AND game_type='R' AND pitch_type='CH' AND pitcher=669373"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "pct"
+    ],
+    "rows": [
+     [
+      43.9
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "pct"
+    ],
+    "rows": [
+     [
+      46.7
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "W3",
+  "set": "whiff",
+  "source": "statcast",
+  "question": "Which 3 pitchers had the highest slider whiff rate against left-handed batters in the 2024 regular season? Minimum 100 swings.",
+  "kind": "list",
+  "key": [
+   "player_name",
+   "pct"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT player_name,round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')),1) AS pct FROM statcast WHERE game_year=2024 AND game_type='R' AND pitch_type='SL' AND stand='L' GROUP BY pitcher,player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play'))>=100 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')) DESC LIMIT 3",
+   "SELECT player_name,round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')),1) AS pct FROM statcast WHERE game_year=2024 AND game_type='R' AND pitch_type='SL' AND stand='L' GROUP BY pitcher,player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play'))>=100 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')) DESC LIMIT 3"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "player_name",
+     "pct"
+    ],
+    "rows": [
+     [
+      "Doval, Camilo",
+      47.8
+     ],
+     [
+      "Glasnow, Tyler",
+      45.1
+     ],
+     [
+      "Cease, Dylan",
+      44.6
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "player_name",
+     "pct"
+    ],
+    "rows": [
+     [
+      "Doval, Camilo",
+      49.3
+     ],
+     [
+      "Lee, Dylan",
+      48.7
+     ],
+     [
+      "Glasnow, Tyler",
+      46.9
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "W4",
+  "set": "whiff",
+  "source": "statcast",
+  "question": "Who hit the most home runs against left-handed pitchers in the 2023 regular season?",
+  "kind": "list",
+  "key": [
+   "batter_name",
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT p.name_first||' '||p.name_last AS batter_name,count(*) AS n FROM statcast s JOIN player_ids p ON p.key_mlbam=s.batter WHERE game_year=2023 AND game_type='R' AND events='home_run' AND p_throws='L' GROUP BY s.batter,1 ORDER BY n DESC LIMIT 1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter_name",
+     "n"
+    ],
+    "rows": [
+     [
+      "Francisco Lindor",
+      16
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "W5",
+  "set": "whiff",
+  "source": "statcast",
+  "question": "Which 3 pitchers had the highest changeup whiff rate against left-handed batters in the 2022 regular season? Minimum 100 swings.",
+  "kind": "list",
+  "key": [
+   "player_name",
+   "pct"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT player_name,round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')),1) AS pct FROM statcast WHERE game_year=2022 AND game_type='R' AND pitch_type='CH' AND stand='L' GROUP BY pitcher,player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play'))>=100 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')) DESC LIMIT 3",
+   "SELECT player_name,round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')),1) AS pct FROM statcast WHERE game_year=2022 AND game_type='R' AND pitch_type='CH' AND stand='L' GROUP BY pitcher,player_name HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play'))>=100 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')) DESC LIMIT 3"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "player_name",
+     "pct"
+    ],
+    "rows": [
+     [
+      "Woodruff, Brandon",
+      61.3
+     ],
+     [
+      "Burnes, Corbin",
+      47.8
+     ],
+     [
+      "Richards, Trevor",
+      45.7
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "player_name",
+     "pct"
+    ],
+    "rows": [
+     [
+      "Woodruff, Brandon",
+      61.8
+     ],
+     [
+      "Burnes, Corbin",
+      49.3
+     ],
+     [
+      "Richards, Trevor",
+      46.3
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "W6",
+  "set": "whiff",
+  "source": "statcast",
+  "question": "Which pitcher threw the most cutters in the 2021 regular season?",
+  "kind": "single",
+  "key": [
+   "player_name",
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT player_name,count(*) AS n FROM statcast WHERE game_year=2021 AND game_type='R' AND pitch_type='FC' GROUP BY pitcher,player_name ORDER BY n DESC LIMIT 1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "player_name",
+     "n"
+    ],
+    "rows": [
+     [
+      "Burnes, Corbin",
+      1356
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "C1",
+  "set": "checks",
+  "source": "retrosheet",
+  "question": "How many times did Tim Raines steal second base in the 1983 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT count(*) AS n FROM retro_plays WHERE gametype='regular' AND date LIKE '1983%' AND sb2='1' AND br1_pre='raint001'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      85
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "C2",
+  "set": "checks",
+  "source": "retrosheet",
+  "question": "Who was the pitcher when Hank Aaron hit his 40th home run of the 1971 regular season?",
+  "kind": "single",
+  "key": [
+   "pitcher"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "WITH h AS (SELECT *,row_number() OVER (ORDER BY date,right(gid,1),pn::INT) n FROM retro_plays r WHERE gametype='regular' AND date LIKE '1971%' AND batter='aaroh101' AND hr='1') SELECT p.name AS pitcher FROM h JOIN (SELECT DISTINCT id,first||' '||last AS name FROM retro_players) p ON p.id=h.pitcher WHERE n=40"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "pitcher"
+    ],
+    "rows": [
+     [
+      "Jerry Johnson"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "C3",
+  "set": "checks",
+  "source": "statcast",
+  "question": "Which 3 batters had the highest four-seam whiff rate against right-handed pitchers in the 2023 regular season? Minimum 150 swings.",
+  "kind": "list",
+  "key": [
+   "batter_name",
+   "pct"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT p.name_first||' '||p.name_last AS batter_name,round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')),1) AS pct FROM statcast s JOIN player_ids p ON p.key_mlbam=s.batter WHERE game_year=2023 AND game_type='R' AND pitch_type='FF' AND p_throws='R' GROUP BY s.batter,1 HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play'))>=150 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')) DESC LIMIT 3",
+   "SELECT p.name_first||' '||p.name_last AS batter_name,round(100.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')),1) AS pct FROM statcast s JOIN player_ids p ON p.key_mlbam=s.batter WHERE game_year=2023 AND game_type='R' AND pitch_type='FF' AND p_throws='R' GROUP BY s.batter,1 HAVING count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play'))>=150 ORDER BY 1.0*count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip'))/count(*) FILTER (description IN ('swinging_strike','swinging_strike_blocked','foul_tip','foul','hit_into_play')) DESC LIMIT 3"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter_name",
+     "pct"
+    ],
+    "rows": [
+     [
+      "Christopher Morel",
+      38.2
+     ],
+     [
+      "J. D. Davis",
+      35.9
+     ],
+     [
+      "Martín Maldonado",
+      35.9
+     ]
+    ]
+   },
+   {
+    "columns": [
+     "batter_name",
+     "pct"
+    ],
+    "rows": [
+     [
+      "Christopher Morel",
+      41.8
+     ],
+     [
+      "Matt Thaiss",
+      40.3
+     ],
+     [
+      "Mickey Moniak",
+      39.4
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "C4",
+  "set": "checks",
+  "source": "retrosheet",
+  "question": "Who was the pitcher when Babe Ruth hit his third home run in 1920?",
+  "kind": "single",
+  "key": [
+   "pitcher"
+  ],
+  "external_check": "user question, checked earlier by query",
+  "accepted_sql": [
+   "WITH h AS (SELECT *,row_number() OVER (ORDER BY date,right(gid,1),pn::INT) n FROM retro_plays r WHERE gametype='regular' AND date LIKE '1920%' AND batter='ruthb101' AND hr='1') SELECT p.name AS pitcher FROM h JOIN (SELECT DISTINCT id,first||' '||last AS name FROM retro_players) p ON p.id=h.pitcher WHERE n=3"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "pitcher"
+    ],
+    "rows": [
+     [
+      "Roy Wilkinson"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "P1",
+  "set": "pitch_order",
+  "source": "statcast",
+  "question": "What is Clayton Kershaw's 10th pitch of his career, and who was the batter?",
+  "kind": "single",
+  "key": [
+   "batter"
+  ],
+  "external_check": "Retrosheet pitch strings BCFFFFS, BBBB",
+  "accepted_sql": [
+   "WITH t AS (SELECT s.*,p.name_first||' '||p.name_last AS b, row_number() OVER (ORDER BY game_date,game_pk,at_bat_number,pitch_number) n FROM statcast s JOIN player_ids p ON p.key_mlbam=s.batter WHERE game_type='R' AND pitcher=477132) SELECT b AS batter,pitch_type,release_speed,description FROM t WHERE n=10"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter",
+     "pitch_type",
+     "release_speed",
+     "description"
+    ],
+    "rows": [
+     [
+      "Brian Barton",
+      null,
+      null,
+      "ball"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "P2",
+  "set": "pitch_order",
+  "source": "statcast",
+  "question": "What was the velocity of Tarik Skubal's 25th pitch of the 2024 regular season, and who was the batter?",
+  "kind": "single",
+  "key": [
+   "batter",
+   "release_speed"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "WITH t AS (SELECT s.*,p.name_first||' '||p.name_last AS b, row_number() OVER (ORDER BY game_date,game_pk,at_bat_number,pitch_number) n FROM statcast s JOIN player_ids p ON p.key_mlbam=s.batter WHERE game_type='R' AND pitcher=669373 AND game_year=2024) SELECT b AS batter,pitch_type,release_speed,description FROM t WHERE n=25"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter",
+     "pitch_type",
+     "release_speed",
+     "description"
+    ],
+    "rows": [
+     [
+      "Kevin Pillar",
+      "CH",
+      83.5,
+      "ball"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "P3",
+  "set": "pitch_order",
+  "source": "statcast",
+  "question": "What was the velocity of Paul Skenes's 100th career pitch, and who was the batter?",
+  "kind": "single",
+  "key": [
+   "batter",
+   "release_speed"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "WITH t AS (SELECT s.*,p.name_first||' '||p.name_last AS b, row_number() OVER (ORDER BY game_date,game_pk,at_bat_number,pitch_number) n FROM statcast s JOIN player_ids p ON p.key_mlbam=s.batter WHERE game_type='R' AND pitcher=694973) SELECT b AS batter,pitch_type,release_speed,description FROM t WHERE n=100"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter",
+     "pitch_type",
+     "release_speed",
+     "description"
+    ],
+    "rows": [
+     [
+      "Christopher Morel",
+      "SL",
+      84.5,
+      "swinging_strike"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "P4",
+  "set": "pitch_order",
+  "source": "statcast",
+  "question": "What was the velocity of Shohei Ohtani's 50th pitch of the 2021 regular season, and who was the batter?",
+  "kind": "single",
+  "key": [
+   "batter",
+   "release_speed"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "WITH t AS (SELECT s.*,p.name_first||' '||p.name_last AS b, row_number() OVER (ORDER BY game_date,game_pk,at_bat_number,pitch_number) n FROM statcast s JOIN player_ids p ON p.key_mlbam=s.batter WHERE game_type='R' AND pitcher=660271 AND game_year=2021) SELECT b AS batter,pitch_type,release_speed,description FROM t WHERE n=50"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter",
+     "pitch_type",
+     "release_speed",
+     "description"
+    ],
+    "rows": [
+     [
+      "Yoán Moncada",
+      "FF",
+      97.5,
+      "ball"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D1",
+  "set": "days",
+  "source": "retrosheet",
+  "question": "how many back-to-back day homerun hank greenberg hit in his career?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "WITH x AS (SELECT DISTINCT strptime(date,'%Y%m%d')::DATE AS dt FROM retro_plays WHERE batter='greeh102' AND hr='1' AND gametype='regular') SELECT count(*) AS n FROM x a JOIN x b ON b.dt=a.dt+1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      59
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D2",
+  "set": "days",
+  "source": "retrosheet",
+  "question": "How many times did Jimmie Foxx homer on back-to-back days in his career?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "WITH x AS (SELECT DISTINCT strptime(date,'%Y%m%d')::DATE AS dt FROM retro_plays WHERE batter='foxxj101' AND hr='1' AND gametype='regular') SELECT count(*) AS n FROM x a JOIN x b ON b.dt=a.dt+1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      101
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "D3",
+  "set": "days",
+  "source": "statcast",
+  "question": "How many times did Aaron Judge homer on back-to-back days in the 2022 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "WITH x AS (SELECT DISTINCT game_date::DATE AS dt FROM statcast WHERE batter=592450 AND events='home_run' AND game_type='R' AND game_year=2022) SELECT count(*) AS n FROM x a JOIN x b ON b.dt=a.dt+1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      12
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X1",
+  "set": "compare",
+  "source": "retrosheet",
+  "question": "How many games long was Joe DiMaggio's longest hitting streak in the 1941 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "56",
+  "accepted_sql": [
+   "WITH g AS (SELECT date,right(gid,1) d,gid,max(((single='1' OR double='1' OR triple='1' OR hr='1'))::INT) h, max((ab='1')::INT) ab FROM retro_plays WHERE gametype='regular' AND batter='dimaj101' AND date LIKE '1941%' GROUP BY ALL), t AS (SELECT *,row_number() OVER (ORDER BY date,d)-row_number() OVER (PARTITION BY h ORDER BY date,d) k FROM g) SELECT max(c) AS n FROM (SELECT count(*) c FROM t WHERE h=1 GROUP BY k)"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      56
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X2",
+  "set": "compare",
+  "source": "retrosheet",
+  "question": "How many games with two or more home runs did Babe Ruth have in the 1927 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "8",
+  "accepted_sql": [
+   "SELECT count(*) AS n FROM (SELECT gid FROM retro_plays WHERE gametype='regular' AND batter='ruthb101' AND hr='1' AND date LIKE '1927%' GROUP BY gid HAVING count(*)>=2)"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      8
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X3",
+  "set": "compare",
+  "source": "retrosheet",
+  "question": "How many home runs did Sammy Sosa hit in June of the 1998 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "20",
+  "accepted_sql": [
+   "SELECT count(*) AS n FROM retro_plays WHERE gametype='regular' AND batter='sosas001' AND hr='1' AND date LIKE '199806%'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      20
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X4",
+  "set": "compare",
+  "source": "retrosheet",
+  "question": "How many regular-season home runs did Hank Aaron hit off Don Drysdale in his career?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "17",
+  "accepted_sql": [
+   "SELECT count(*) AS n FROM retro_plays WHERE gametype='regular' AND batter='aaroh101' AND pitcher='drysd101' AND hr='1'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      17
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X5",
+  "set": "compare",
+  "source": "retrosheet",
+  "question": "In how many games of the 1973 regular season did Nolan Ryan strike out 10 or more batters?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "23",
+  "accepted_sql": [
+   "SELECT count(*) AS n FROM (SELECT gid FROM retro_plays WHERE gametype='regular' AND pitcher='ryann001' AND k='1' AND date LIKE '1973%' GROUP BY gid HAVING count(*)>=10)"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      23
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X6",
+  "set": "compare",
+  "source": "retrosheet",
+  "question": "What was Ted Williams' batting average in the 1941 regular season?",
+  "kind": "single",
+  "key": [
+   "pct"
+  ],
+  "external_check": ".406",
+  "accepted_sql": [
+   "SELECT round(100.0*count(*) FILTER ((single='1' OR double='1' OR triple='1' OR hr='1'))/count(*) FILTER (ab='1'),2) AS pct FROM retro_plays WHERE gametype='regular' AND batter='willt103' AND date LIKE '1941%'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "pct"
+    ],
+    "rows": [
+     [
+      40.57
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X7",
+  "set": "compare",
+  "source": "retrosheet",
+  "question": "How many days passed between Hank Aaron's 714th and 715th career regular-season home runs?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "4",
+  "accepted_sql": [
+   "WITH h AS (SELECT strptime(date,'%Y%m%d')::DATE dt,row_number() OVER (ORDER BY date,right(gid,1),pn::INT) n FROM retro_plays WHERE gametype='regular' AND batter='aaroh101' AND hr='1') SELECT max(dt)-min(dt) AS n FROM h WHERE n IN (714,715)"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      4
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X8",
+  "set": "compare",
+  "source": "retrosheet",
+  "question": "What was Ken Griffey Jr.'s longest streak of consecutive games with a home run in the 1993 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "8",
+  "accepted_sql": [
+   "WITH g AS (SELECT date,right(gid,1) d,gid,max((hr='1')::INT) h, max((ab='1')::INT) ab FROM retro_plays WHERE gametype='regular' AND batter='grifk002' AND date LIKE '1993%' GROUP BY ALL), t AS (SELECT *,row_number() OVER (ORDER BY date,d)-row_number() OVER (PARTITION BY h ORDER BY date,d) k FROM g) SELECT max(c) AS n FROM (SELECT count(*) c FROM t WHERE h=1 GROUP BY k)"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      8
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X9",
+  "set": "compare",
+  "source": "retrosheet",
+  "question": "In how many 1982 regular-season games did Rickey Henderson steal both second base and third base?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT count(*) AS n FROM (SELECT gid FROM retro_plays WHERE gametype='regular' AND date LIKE '1982%' GROUP BY gid HAVING max((sb2='1' AND br1_pre='hendr001')::INT)=1 AND max((sb3='1' AND br2_pre='hendr001')::INT)=1)"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      23
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X10",
+  "set": "compare",
+  "source": "retrosheet",
+  "question": "Which batter had the most games with four or more hits in the 2004 regular season?",
+  "kind": "single",
+  "key": [
+   "batter",
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT p.name AS batter,count(*) AS n FROM (SELECT batter,gid FROM retro_plays WHERE gametype='regular' AND date LIKE '2004%' AND (single='1' OR double='1' OR triple='1' OR hr='1') GROUP BY 1,2 HAVING count(*)>=4) r JOIN (SELECT DISTINCT id,first||' '||last AS name FROM retro_players) p ON p.id=r.batter GROUP BY r.batter,1 ORDER BY n DESC LIMIT 1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter",
+     "n"
+    ],
+    "rows": [
+     [
+      "Ichiro Suzuki",
+      10
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X11",
+  "set": "compare",
+  "source": "statcast",
+  "question": "What was the average four-seam fastball velocity of Tarik Skubal in the first inning and in the sixth inning of the 2024 regular season?",
+  "kind": "single",
+  "key": [
+   "first_inning",
+   "sixth_inning"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT round(avg(release_speed) FILTER (inning=1),2) AS first_inning,round(avg(release_speed) FILTER (inning=6),2) AS sixth_inning FROM statcast WHERE game_type='R' AND game_year=2024 AND pitcher=669373 AND pitch_type='FF'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "first_inning",
+     "sixth_inning"
+    ],
+    "rows": [
+     [
+      96.55,
+      97.39
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X12",
+  "set": "compare",
+  "source": "statcast",
+  "question": "What was the highest exit velocity among the home runs Shohei Ohtani hit in the 2024 regular season?",
+  "kind": "single",
+  "key": [
+   "ev"
+  ],
+  "external_check": "118.7",
+  "accepted_sql": [
+   "SELECT player_name AS pitcher,launch_speed AS ev FROM statcast WHERE game_type='R' AND game_year=2024 AND batter=660271 AND events='home_run' ORDER BY launch_speed DESC LIMIT 1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "pitcher",
+     "ev"
+    ],
+    "rows": [
+     [
+      "Barnes, Matt",
+      118.7
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X13",
+  "set": "compare",
+  "source": "statcast",
+  "question": "Which batter hit the most home runs on an 0-2 count in the 2024 regular season?",
+  "kind": "single",
+  "key": [
+   "batter",
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT p.name_first||' '||p.name_last AS batter,count(*) AS n FROM statcast s JOIN player_ids p ON p.key_mlbam=s.batter WHERE game_type='R' AND game_year=2024 AND events='home_run' AND balls=0 AND strikes=2 GROUP BY s.batter,1 ORDER BY n DESC LIMIT 1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter",
+     "n"
+    ],
+    "rows": [
+     [
+      "Aaron Judge",
+      6
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X14",
+  "set": "compare",
+  "source": "statcast",
+  "question": "How many pitches of 100 mph or faster did Mason Miller throw with two strikes in the 2024 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT count(*) AS n FROM statcast WHERE game_type='R' AND game_year=2024 AND pitcher=695243 AND release_speed>=100 AND strikes=2"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      185
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X15",
+  "set": "compare",
+  "source": "statcast",
+  "question": "How many home runs did Aaron Judge hit off four-seam fastballs in the 2025 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT count(*) AS n FROM statcast WHERE game_type='R' AND game_year=2025 AND batter=592450 AND events='home_run' AND pitch_type='FF'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      22
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X16",
+  "set": "compare",
+  "source": "statcast",
+  "question": "Who hit the longest home run of the 2023 regular season, and how far did it go?",
+  "kind": "single",
+  "key": [
+   "batter",
+   "n"
+  ],
+  "external_check": "Ohtani 493",
+  "accepted_sql": [
+   "SELECT m.name AS batter,hit_distance_sc AS n FROM statcast s JOIN (SELECT key_mlbam,name_first||' '||name_last AS name FROM player_ids) m ON m.key_mlbam=s.batter WHERE game_type='R' AND game_year=2023 AND events='home_run' AND hit_distance_sc IS NOT NULL ORDER BY hit_distance_sc DESC LIMIT 1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter",
+     "n"
+    ],
+    "rows": [
+     [
+      "Shohei Ohtani",
+      493
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X17",
+  "set": "compare",
+  "source": "statcast",
+  "question": "What percentage of Gerrit Cole's pitches in the 2023 regular season were four-seamers?",
+  "kind": "single",
+  "key": [
+   "pct"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT round(100.0*count(*) FILTER (pitch_type='FF')/count(*),2) AS pct FROM statcast WHERE game_type='R' AND game_year=2023 AND pitcher=543037"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "pct"
+    ],
+    "rows": [
+     [
+      52.83
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X18",
+  "set": "compare",
+  "source": "statcast",
+  "question": "Which pitcher got the most strikeouts with a changeup in the 2024 regular season?",
+  "kind": "single",
+  "key": [
+   "pitcher",
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT player_name AS pitcher,count(*) AS n FROM statcast WHERE game_type='R' AND game_year=2024 AND pitch_type='CH' AND events IN ('strikeout','strikeout_double_play') GROUP BY pitcher,player_name ORDER BY n DESC LIMIT 1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "pitcher",
+     "n"
+    ],
+    "rows": [
+     [
+      "Sánchez, Cristopher",
+      91
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X19",
+  "set": "compare",
+  "source": "statcast",
+  "question": "How many batters hit 30 or more home runs in the 2024 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT count(*) AS n FROM (SELECT batter FROM statcast WHERE game_type='R' AND game_year=2024 AND events='home_run' GROUP BY 1 HAVING count(*)>=30)"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      23
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "X20",
+  "set": "compare",
+  "source": "statcast",
+  "question": "What was Aaron Judge's average exit velocity on balls hit into play against left-handed pitchers and against right-handed pitchers in the 2024 regular season?",
+  "kind": "single",
+  "key": [
+   "vs_left",
+   "vs_right"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT round(avg(launch_speed) FILTER (p_throws='L'),2) AS vs_left,round(avg(launch_speed) FILTER (p_throws='R'),2) AS vs_right FROM statcast WHERE game_type='R' AND game_year=2024 AND batter=592450 AND description='hit_into_play'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "vs_left",
+     "vs_right"
+    ],
+    "rows": [
+     [
+      97.03,
+      96.0
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Y1",
+  "set": "streaks",
+  "source": "retrosheet",
+  "question": "How many games long was Paul Molitor's longest hitting streak in the 1987 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "39",
+  "accepted_sql": [
+   "WITH g AS (SELECT gid,date,max(((single='1' OR double='1' OR triple='1' OR hr='1'))::INT) ok FROM retro_plays WHERE gametype='regular' AND batter_name='Paul Molitor' AND date LIKE '1987%' GROUP BY gid,date), t AS (SELECT ok,row_number() OVER (ORDER BY date,right(gid,1))-row_number() OVER (PARTITION BY ok ORDER BY date,right(gid,1)) grp FROM g) SELECT max(n) AS n FROM (SELECT count(*) n FROM t WHERE ok=1 GROUP BY grp)"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      39
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Y2",
+  "set": "streaks",
+  "source": "retrosheet",
+  "question": "What was Pete Rose's longest hitting streak in the 1978 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "44",
+  "accepted_sql": [
+   "WITH g AS (SELECT gid,date,max(((single='1' OR double='1' OR triple='1' OR hr='1'))::INT) ok FROM retro_plays WHERE gametype='regular' AND batter_name='Pete Rose' AND date LIKE '1978%' GROUP BY gid,date), t AS (SELECT ok,row_number() OVER (ORDER BY date,right(gid,1))-row_number() OVER (PARTITION BY ok ORDER BY date,right(gid,1)) grp FROM g) SELECT max(n) AS n FROM (SELECT count(*) n FROM t WHERE ok=1 GROUP BY grp)"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      44
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Y3",
+  "set": "streaks",
+  "source": "retrosheet",
+  "question": "In how many consecutive games did Don Mattingly hit a home run during his longest streak of the 1987 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "8",
+  "accepted_sql": [
+   "WITH g AS (SELECT gid,date,max((hr='1')::INT) ok FROM retro_plays WHERE gametype='regular' AND batter_name='Don Mattingly' AND date LIKE '1987%' GROUP BY gid,date), t AS (SELECT ok,row_number() OVER (ORDER BY date,right(gid,1))-row_number() OVER (PARTITION BY ok ORDER BY date,right(gid,1)) grp FROM g) SELECT max(n) AS n FROM (SELECT count(*) n FROM t WHERE ok=1 GROUP BY grp)"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      8
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Y4",
+  "set": "streaks",
+  "source": "statcast",
+  "question": "What was Shohei Ohtani's longest streak of consecutive games with a home run in the 2025 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "5",
+  "accepted_sql": [
+   "WITH g AS (SELECT game_date,game_pk,coalesce(max((events='home_run')::INT),0) k FROM statcast WHERE game_type='R' AND game_year=2025 AND batter=660271 GROUP BY ALL), t AS (SELECT k,row_number() OVER (ORDER BY game_date,game_pk)-row_number() OVER (PARTITION BY k ORDER BY game_date,game_pk) grp FROM g) SELECT max(n) AS n FROM (SELECT count(*) n FROM t WHERE k=1 GROUP BY grp)"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      5
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Y5",
+  "set": "streaks",
+  "source": "statcast",
+  "question": "How many strikeouts did Gerrit Cole get with his four-seam fastball in the 2019 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT count(*) AS n FROM statcast WHERE game_type='R' AND game_year=2019 AND pitcher_name='Gerrit Cole' AND pitch_type='FF' AND events LIKE 'strikeout%'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      178
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Y6",
+  "set": "streaks",
+  "source": "statcast",
+  "question": "How many strikeouts did Max Scherzer get with his slider in the 2021 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT count(*) AS n FROM statcast WHERE game_type='R' AND game_year=2021 AND pitcher_name='Max Scherzer' AND pitch_type='SL' AND events LIKE 'strikeout%'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      55
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Y7",
+  "set": "streaks",
+  "source": "retrosheet",
+  "question": "What was the longest run of consecutive calendar days on which Babe Ruth hit a home run in the 1927 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "WITH d AS (SELECT DISTINCT play_date FROM retro_plays WHERE gametype='regular' AND batter_name='Babe Ruth' AND hr='1' AND date LIKE '1927%'), t AS (SELECT play_date-row_number() OVER (ORDER BY play_date)::INT grp FROM d) SELECT max(n) AS n FROM (SELECT count(*) n FROM t GROUP BY grp)"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      4
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Y8",
+  "set": "streaks",
+  "source": "retrosheet",
+  "question": "Which batter had the longest hitting streak of the 2006 regular season, and how many games was it?",
+  "kind": "single",
+  "key": [
+   "batter",
+   "n"
+  ],
+  "external_check": "Utley 35",
+  "accepted_sql": [
+   "WITH g AS (SELECT batter,gid,date,max(((single='1' OR double='1' OR triple='1' OR hr='1'))::INT) ok FROM retro_plays WHERE gametype='regular' AND date LIKE '2006%' GROUP BY batter,gid,date), t AS (SELECT batter,ok,row_number() OVER (PARTITION BY batter ORDER BY date,right(gid,1))-row_number() OVER (PARTITION BY batter,ok ORDER BY date,right(gid,1)) grp FROM g), s AS (SELECT batter,count(*) n FROM t WHERE ok=1 GROUP BY batter,grp) SELECT DISTINCT p.batter_name AS batter,n FROM s JOIN (SELECT DISTINCT batter,batter_name FROM retro_plays WHERE date LIKE '2006%') p USING(batter) ORDER BY n DESC LIMIT 1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter",
+     "n"
+    ],
+    "rows": [
+     [
+      "Chase Utley",
+      35
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Z1",
+  "set": "streaks",
+  "source": "retrosheet",
+  "question": "Who had the longest hitting streak in the 2011 regular season, and how long was it?",
+  "kind": "single",
+  "key": [
+   "batter",
+   "n"
+  ],
+  "external_check": "Uggla 33",
+  "accepted_sql": [
+   "WITH g AS (SELECT batter,batter_name,gid,date,max((single='1' OR double='1' OR triple='1' OR hr='1')::INT) ok FROM retro_plays WHERE gametype='regular' AND date LIKE '2011%' GROUP BY ALL), t AS (SELECT batter,batter_name,ok,row_number() OVER (PARTITION BY batter ORDER BY date,right(gid,1))-row_number() OVER (PARTITION BY batter,ok ORDER BY date,right(gid,1)) grp FROM g) SELECT batter_name AS batter,count(*) n FROM t WHERE ok=1 GROUP BY batter,batter_name,grp ORDER BY n DESC LIMIT 1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter",
+     "n"
+    ],
+    "rows": [
+     [
+      "Dan Uggla",
+      33
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Z2",
+  "set": "streaks",
+  "source": "retrosheet",
+  "question": "Who homered in the most consecutive games in the 2006 regular season, and how many games was it?",
+  "kind": "single",
+  "key": [
+   "batter",
+   "n"
+  ],
+  "external_check": "Mench 7",
+  "accepted_sql": [
+   "WITH g AS (SELECT batter,batter_name,gid,date,max((hr='1')::INT) ok FROM retro_plays WHERE gametype='regular' AND date LIKE '2006%' GROUP BY ALL), t AS (SELECT batter,batter_name,ok,row_number() OVER (PARTITION BY batter ORDER BY date,right(gid,1))-row_number() OVER (PARTITION BY batter,ok ORDER BY date,right(gid,1)) grp FROM g) SELECT batter_name AS batter,count(*) n FROM t WHERE ok=1 GROUP BY batter,batter_name,grp ORDER BY n DESC LIMIT 1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter",
+     "n"
+    ],
+    "rows": [
+     [
+      "Kevin Mench",
+      7
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Z3",
+  "set": "streaks",
+  "source": "statcast",
+  "question": "Which batter had the longest streak of consecutive games with a home run in the 2022 regular season, and how many games was it?",
+  "kind": "single",
+  "key": [
+   "batter",
+   "n"
+  ],
+  "external_check": "Trout 7",
+  "accepted_sql": [
+   "WITH g AS (SELECT batter,batter_name,game_pk,game_date,coalesce(max((events='home_run')::INT),0) ok FROM statcast WHERE game_type='R' AND game_year=2022 GROUP BY ALL), t AS (SELECT *,row_number() OVER (PARTITION BY batter ORDER BY game_date,game_pk)-row_number() OVER (PARTITION BY batter,ok ORDER BY game_date,game_pk) grp FROM g) SELECT batter_name AS batter,count(*) n FROM t WHERE ok=1 GROUP BY batter,batter_name,grp ORDER BY n DESC LIMIT 1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter",
+     "n"
+    ],
+    "rows": [
+     [
+      "Mike Trout",
+      7
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Z4",
+  "set": "streaks",
+  "source": "retrosheet",
+  "question": "Who had the longest hitting streak of the 2009 regular season, and how many games was it?",
+  "kind": "single",
+  "key": [
+   "batter",
+   "n"
+  ],
+  "external_check": "Zimmerman 30",
+  "accepted_sql": [
+   "WITH g AS (SELECT batter,batter_name,gid,date,max((single='1' OR double='1' OR triple='1' OR hr='1')::INT) ok FROM retro_plays WHERE gametype='regular' AND date LIKE '2009%' GROUP BY ALL), t AS (SELECT batter,batter_name,ok,row_number() OVER (PARTITION BY batter ORDER BY date,right(gid,1))-row_number() OVER (PARTITION BY batter,ok ORDER BY date,right(gid,1)) grp FROM g) SELECT batter_name AS batter,count(*) n FROM t WHERE ok=1 GROUP BY batter,batter_name,grp ORDER BY n DESC LIMIT 1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter",
+     "n"
+    ],
+    "rows": [
+     [
+      "Ryan Zimmerman",
+      30
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Z5",
+  "set": "streaks",
+  "source": "retrosheet",
+  "question": "What was the longest run of consecutive calendar days on which Barry Bonds hit a home run in the 2001 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "WITH d AS (SELECT DISTINCT play_date FROM retro_plays WHERE gametype='regular' AND batter_name='Barry Bonds' AND hr='1' AND date LIKE '2001%'), t AS (SELECT play_date-row_number() OVER (ORDER BY play_date)::INT grp FROM d) SELECT max(n) AS n FROM (SELECT count(*) n FROM t GROUP BY grp)"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      6
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Z6",
+  "set": "streaks",
+  "source": "retrosheet",
+  "question": "What was the longest run of consecutive calendar days on which Roger Maris hit a home run in the 1961 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "WITH d AS (SELECT DISTINCT play_date FROM retro_plays WHERE gametype='regular' AND batter_name='Roger Maris' AND hr='1' AND date LIKE '1961%'), t AS (SELECT play_date-row_number() OVER (ORDER BY play_date)::INT grp FROM d) SELECT max(n) AS n FROM (SELECT count(*) n FROM t GROUP BY grp)"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      4
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "A1",
+  "set": "source_rule",
+  "source": "retrosheet",
+  "question": "How many bases did Elly De La Cruz steal in the 2024 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "67",
+  "accepted_sql": [
+   "SELECT sum((sb2='1' AND runner_on_1b_name='Elly De La Cruz')::INT+(sb3='1' AND runner_on_2b_name='Elly De La Cruz')::INT+(sbh='1' AND runner_on_3b_name='Elly De La Cruz')::INT) AS n FROM retro_plays WHERE gametype='regular' AND date LIKE '2024%'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      67
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "A2",
+  "set": "source_rule",
+  "source": "retrosheet",
+  "question": "What was Luis Arraez's batting average in the 2023 regular season?",
+  "kind": "single",
+  "key": [
+   "pct"
+  ],
+  "external_check": ".354",
+  "accepted_sql": [
+   "SELECT round(100.0*count(*) FILTER (single='1' OR double='1' OR triple='1' OR hr='1')/count(*) FILTER (ab='1'),2) AS pct FROM retro_plays WHERE gametype='regular' AND batter_name='Luis Arraez' AND date LIKE '2023%'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "pct"
+    ],
+    "rows": [
+     [
+      35.37
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "A3",
+  "set": "source_rule",
+  "source": "statcast",
+  "question": "What is Aaron Judge's batting average in the 2026 regular season?",
+  "kind": "single",
+  "key": [
+   "pct"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "SELECT round(100.0*count(*) FILTER (events IN ('single','double','triple','home_run'))/count(*) FILTER (events IS NOT NULL AND events NOT IN ('walk','intent_walk','hit_by_pitch','sac_fly','sac_bunt','sac_fly_double_play','sac_bunt_double_play','catcher_interf','truncated_pa','game_advisory','ejection')),2) AS pct FROM statcast WHERE game_type='R' AND game_year=2026 AND batter_name='Aaron Judge'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "pct"
+    ],
+    "rows": [
+     [
+      24.05
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "A4",
+  "set": "source_rule",
+  "source": "retrosheet",
+  "question": "How many regular-season home runs did Albert Pujols hit in his career?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "703",
+  "accepted_sql": [
+   "SELECT count(*) AS n FROM retro_plays WHERE gametype='regular' AND batter_name='Albert Pujols' AND hr='1'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      703
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "A5",
+  "set": "source_rule",
+  "source": "both",
+  "question": "How many career regular-season strikeouts does Justin Verlander have?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "3553 through 2025, plus 2026",
+  "accepted_sql": [
+   "SELECT (SELECT count(*) FROM retro_plays WHERE gametype='regular' AND pitcher_name='Justin Verlander' AND k='1' AND date<'2008')+(SELECT count(*) FROM statcast WHERE game_type='R' AND pitcher_name='Justin Verlander' AND events LIKE 'strikeout%') AS n"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      3560
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "A6",
+  "set": "source_rule",
+  "source": "both",
+  "question": "How many regular-season hits did Ichiro have in his MLB career?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "3089",
+  "accepted_sql": [
+   "SELECT (SELECT count(*) FROM retro_plays WHERE gametype='regular' AND batter_name='Ichiro Suzuki' AND (single='1' OR double='1' OR triple='1' OR hr='1') AND date<'2008')+(SELECT count(*) FROM statcast WHERE game_type='R' AND batter_name='Ichiro Suzuki' AND events IN ('single','double','triple','home_run')) AS n"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      3089
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "A7",
+  "set": "source_rule",
+  "source": "both",
+  "question": "How many regular-season home runs did Miguel Cabrera hit in his career?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "511",
+  "accepted_sql": [
+   "SELECT (SELECT count(*) FROM retro_plays WHERE gametype='regular' AND batter_name='Miguel Cabrera' AND hr='1' AND date<'2008')+(SELECT count(*) FROM statcast WHERE game_type='R' AND batter_name='Miguel Cabrera' AND events='home_run') AS n"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      511
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "A8",
+  "set": "source_rule",
+  "source": "both",
+  "question": "How many regular-season strikeouts did CC Sabathia have in his career?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "3093",
+  "accepted_sql": [
+   "SELECT (SELECT count(*) FROM retro_plays WHERE gametype='regular' AND pitcher_name='CC Sabathia' AND k='1' AND date<'2008')+(SELECT count(*) FROM statcast WHERE game_type='R' AND pitcher_name='CC Sabathia' AND events LIKE 'strikeout%') AS n"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      3093
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "A9",
+  "set": "source_rule",
+  "source": "retrosheet",
+  "question": "How many bases did Rickey Henderson steal in the 1982 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "130",
+  "accepted_sql": [
+   "SELECT count(*) AS n FROM retro_plays WHERE gametype='regular' AND date LIKE '1982%' AND ((sb2='1' AND runner_on_1b_name='Rickey Henderson') OR (sb3='1' AND runner_on_2b_name='Rickey Henderson') OR (sbh='1' AND runner_on_3b_name='Rickey Henderson'))"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      130
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "A10",
+  "set": "source_rule",
+  "source": "retrosheet",
+  "question": "How many bases did Ronald Acuna Jr. steal in the 2023 regular season?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "73",
+  "accepted_sql": [
+   "SELECT count(*) AS n FROM retro_plays WHERE gametype='regular' AND date LIKE '2023%' AND ((sb2='1' AND runner_on_1b_name='Ronald Acuna') OR (sb3='1' AND runner_on_2b_name='Ronald Acuna') OR (sbh='1' AND runner_on_3b_name='Ronald Acuna'))"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      73
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "A11",
+  "set": "source_rule",
+  "source": "statcast",
+  "question": "What was Aaron Judge's batting average in the 2022 regular season?",
+  "kind": "single",
+  "key": [
+   "pct"
+  ],
+  "external_check": ".311",
+  "accepted_sql": [
+   "SELECT round(100.0*count(*) FILTER (events IN ('single','double','triple','home_run'))/sum(is_at_bat),2) AS pct FROM statcast WHERE game_type='R' AND game_year=2022 AND batter_name='Aaron Judge'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "pct"
+    ],
+    "rows": [
+     [
+      31.05
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "A12",
+  "set": "source_rule",
+  "source": "statcast",
+  "question": "Which batter had the highest batting average in the 2024 regular season, minimum 500 at-bats?",
+  "kind": "single",
+  "key": [
+   "pct"
+  ],
+  "external_check": "Bobby Witt Jr. .332",
+  "accepted_sql": [
+   "SELECT batter_name AS batter,round(100.0*count(*) FILTER (events IN ('single','double','triple','home_run'))/sum(is_at_bat),2) AS pct FROM statcast WHERE game_type='R' AND game_year=2024 GROUP BY batter_name HAVING sum(is_at_bat)>=500 ORDER BY count(*) FILTER (events IN ('single','double','triple','home_run'))/sum(is_at_bat) DESC LIMIT 1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter",
+     "pct"
+    ],
+    "rows": [
+     [
+      "Bobby Witt (2022-2026)",
+      33.18
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "A13",
+  "set": "source_rule",
+  "source": "statcast",
+  "question": "What was Aaron Judge's slugging percentage in the 2022 regular season?",
+  "kind": "single",
+  "key": [
+   "pct"
+  ],
+  "external_check": ".686",
+  "accepted_sql": [
+   "SELECT round(100.0*(count(*) FILTER (events='single')+2*count(*) FILTER (events='double')+3*count(*) FILTER (events='triple')+4*count(*) FILTER (events='home_run'))/sum(is_at_bat),2) AS pct FROM statcast WHERE game_type='R' AND game_year=2022 AND batter_name='Aaron Judge'"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "pct"
+    ],
+    "rows": [
+     [
+      68.6
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "A14",
+  "set": "source_rule",
+  "source": "retrosheet",
+  "question": "Who stole the most bases in the 2024 regular season, and how many?",
+  "kind": "single",
+  "key": [
+   "batter",
+   "n"
+  ],
+  "external_check": "De La Cruz 67",
+  "accepted_sql": [
+   "SELECT name AS batter,count(*) AS n FROM (SELECT runner_on_1b_name AS name FROM retro_plays WHERE gametype='regular' AND date LIKE '2024%' AND sb2='1' UNION ALL SELECT runner_on_2b_name FROM retro_plays WHERE gametype='regular' AND date LIKE '2024%' AND sb3='1' UNION ALL SELECT runner_on_3b_name FROM retro_plays WHERE gametype='regular' AND date LIKE '2024%' AND sbh='1') GROUP BY 1 ORDER BY 2 DESC LIMIT 1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "batter",
+     "n"
+    ],
+    "rows": [
+     [
+      "Elly De La Cruz",
+      67
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Z7",
+  "set": "streaks",
+  "source": "retrosheet",
+  "question": "how many times hank greenerg hit back-to-back game homerun?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": null,
+  "accepted_sql": [
+   "WITH g AS (SELECT left(date,4) AS season,gid,date,max((hr='1')::INT) AS ok FROM retro_plays WHERE gametype='regular' AND batter_name='Hank Greenberg' GROUP BY ALL), t AS (SELECT ok,lag(ok) OVER (PARTITION BY season ORDER BY date,right(gid,1)) AS before FROM g) SELECT count(*) AS n FROM t WHERE ok=1 AND before=1"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      69
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Z8",
+  "set": "streaks",
+  "source": "retrosheet",
+  "question": "How long was Jimmy Rollins' longest career hitting streak?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "36 in 2005; 38 when 2006 is joined",
+  "accepted_sql": [
+   "WITH g AS (SELECT left(date,4) AS season,gid,date,max(((single='1' OR double='1' OR triple='1' OR hr='1'))::INT) AS ok FROM retro_plays WHERE gametype='regular' AND batter_name='Jimmy Rollins' GROUP BY ALL), t AS (SELECT season,ok,row_number() OVER (PARTITION BY season ORDER BY date,right(gid,1))-row_number() OVER (PARTITION BY season,ok ORDER BY date,right(gid,1)) AS grp FROM g) SELECT max(c) AS n FROM (SELECT count(*) AS c FROM t WHERE ok=1 GROUP BY season,grp)"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      36
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "Z9",
+  "set": "streaks",
+  "source": "retrosheet",
+  "question": "What was Ken Griffey Jr.'s longest career streak of consecutive games with a home run?",
+  "kind": "single",
+  "key": [
+   "n"
+  ],
+  "external_check": "8",
+  "accepted_sql": [
+   "WITH g AS (SELECT left(date,4) AS season,gid,date,max((hr='1')::INT) AS ok FROM retro_plays WHERE gametype='regular' AND batter_name='Ken Griffey (1989-2010)' GROUP BY ALL), t AS (SELECT season,ok,row_number() OVER (PARTITION BY season ORDER BY date,right(gid,1))-row_number() OVER (PARTITION BY season,ok ORDER BY date,right(gid,1)) AS grp FROM g) SELECT max(c) AS n FROM (SELECT count(*) AS c FROM t WHERE ok=1 GROUP BY season,grp)"
+  ],
+  "accepted_rows": [
+   {
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      8
+     ]
+    ]
+   }
+  ]
+ }
+]

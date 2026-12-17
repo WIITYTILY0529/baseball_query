@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.env.*
+*.parquet
+outputs/logs/
+
+# Kept on this PC only
+outputs/reports/
+archive/
